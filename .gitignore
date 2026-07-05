@@ -15,6 +15,12 @@
 # block-onboarding-in-git.sh backstops this gitignore at commit time.
 onboarding.yaml
 
+# Split-portfolio v2: registry + per-project docs live in the private sibling
+# repo (see .claude/project-config.json → portfolio.*). Ignored here so a
+# stray local copy or symlink target never gets staged in the public fork.
+apexyard.projects.yaml
+/projects/
+
 # ApexYard per-project config written by /onboard. Contains deploy URLs and
 # sensitive-topic notes that should not leak to git — keep it local.
 .claude/project-config.json
@@ -65,3 +71,5 @@ workspace/*/
 # `git status` shows them as untracked symlinks — leave them alone.
 # If you absolutely want to suppress the untracked-symlink line, add the
 # specific name to .git/info/exclude on each clone.
+
+.idea
