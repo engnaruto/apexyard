@@ -1,6 +1,8 @@
 # Software Development Lifecycle (SDLC)
 
-How features move from idea to production.
+This guide explains how work moves from an idea to a monitored production release.
+
+See [SDLC at a glance](../docs/sdlc-at-a-glance.md) for agent roles and human checkpoints at each stage.
 
 ---
 
@@ -14,7 +16,7 @@ Planning --> Design --> Build --> Review --> QA --> Deploy --> Monitor
 
 ## Phase 1: Planning
 
-> **Primary role**: [Tech Lead](../roles/engineering/tech-lead.md) · **Supporting**: [Product Manager](../roles/product/product-manager.md), [Head of Engineering](../roles/engineering/head-of-engineering.md) · **Trigger**: new feature enters the sprint with an approved PRD
+> **Primary role**: [Tech Lead](../roles/engineering/tech-lead.md) · **Supporting**: [Product Manager](../roles/product/product-manager.md), the human approver (new stacks, major designs) · **Trigger**: new feature enters the sprint with an approved PRD
 >
 > Read the Tech Lead role file and adopt it before starting this phase. See [`.claude/rules/role-triggers.md`](../.claude/rules/role-triggers.md) for the full activation protocol.
 
@@ -40,14 +42,14 @@ Planning --> Design --> Build --> Review --> QA --> Deploy --> Monitor
 - Tickets created and prioritized
 - Work scheduled in sprint/cycle
 
-> **Sidebar — when to file a `/spike` instead of a `/feature`.** If you can answer the technical question through reasoning alone (will library X work, does this approach scale, does this UX make sense), feel free to draft the feature directly. If you genuinely don't know, file a `[Spike]` first via `/spike` — a 1-3 day, hypothesis-driven, throw-away-by-default ticket. The spike's output is the answer, not shippable code; once the answer is in, run `/spike-close --promote` (file a fresh `[Feature]` for production-shaped delivery) or `/spike-close --discard` (write a memo to `docs/spike-memos/<slug>.md` so future-us doesn't re-explore the same ground). Spike PRs are exempt from the AgDR + 80% coverage gates; code review (Rex) and the security auditor still apply. See `.claude/rules/workflow-gates.md` § Spike work and `templates/tickets/spike.md`.
+> **Sidebar — when to file a `/spike` instead of a `/feature`.** If reasoning can answer the technical question (for example, whether a library works or an approach scales), write the feature directly. If the answer is unknown, file a `[Spike]` with `/spike`. A spike is a 1–3 day, hypothesis-driven ticket whose default output is disposable learning, not production code. When the question is answered, run `/spike --close --promote` to file a fresh `[Feature]`, or `/spike --close --discard` to save a memo in `docs/spike-memos/<slug>.md`. Spike PRs do not require an AgDR or 80% coverage; Rex and the security auditor still review them. See `.claude/rules/workflow-gates.md` § Spike work and `templates/tickets/spike.md`.
 >
-> **Sidebar — the early-work taxonomy: `/spike` vs `/prototype` vs `/walking-skeleton`.** Three early-phase scaffolds across two axes (throwaway-vs-kept, technical-vs-UX):
+> **Sidebar — the early-work taxonomy: `/spike` vs `/prototype` vs `/walking-skeleton`.** These three tools answer different questions and have different lifecycles:
 >
 > | Skill | Question | Lifecycle |
 > |-------|----------|-----------|
-> | `/spike` | "Will this **technically** work?" | THROWAWAY — `/spike-close` disposition |
-> | `/prototype` | "What should it **look and feel** like?" | THROWAWAY — `/prototype-close` disposition (same AgDR + coverage exemptions as `/spike`) |
+> | `/spike` | "Will this **technically** work?" | THROWAWAY — `/spike --close` disposition |
+> | `/prototype` | "What should it **look and feel** like?" | THROWAWAY — `/prototype --close` disposition (same AgDR + coverage exemptions as `/spike`) |
 > | `/walking-skeleton` | "Is the **whole architecture** wired end-to-end?" | **KEPT** — thinnest end-to-end slice through every layer; full SDLC, NO exemptions; you grow the product on top of it |
 >
 > Spikes and prototypes are disposable (the *learning* survives, the code doesn't). A walking skeleton is the production spine — minimal but kept. Don't accidentally promote a throwaway into production: that confusion is exactly what this taxonomy exists to prevent.
@@ -56,7 +58,7 @@ Planning --> Design --> Build --> Review --> QA --> Deploy --> Monitor
 
 ## Phase 1.5: Journey Preview (optional, recommended for UI-heavy features)
 
-> **Primary role**: [UX Designer](../roles/design/ux-designer.md) · **Supporting**: [Product Manager](../roles/product/product-manager.md) (PRD source), [UI Designer](../roles/design/ui-designer.md) (visual review) · **Skill**: `/journey`
+> **Primary role**: [UI Designer](../roles/design/ui-designer.md) (user flows and visual review) · **Supporting**: [Product Manager](../roles/product/product-manager.md) (PRD source, checks the journey against the PRD) · **Skill**: `/journey`
 >
 > Slots between an approved PRD and the tech-design phase. Optional — skip for tiny features and pure-backend changes; use it when the feature has a multi-page user flow that will benefit from a "preview before build" check.
 
@@ -79,7 +81,7 @@ Skill reference: `.claude/skills/journey/SKILL.md`. Rendering decision rationale
 
 ## Phase 2: Technical Design
 
-> **Primary role**: [Tech Lead](../roles/engineering/tech-lead.md) (authors the design) · **Reviewer**: [Solution Architect](../roles/architecture/solution-architect.md) (Tariq — independently reviews the design before Build; the non-code analog of Rex) · **Escalation**: [Head of Engineering](../roles/engineering/head-of-engineering.md) (enterprise / cross-project / new-tech-stack architecture) · **Supporting**: [UX Designer](../roles/design/ux-designer.md), [UI Designer](../roles/design/ui-designer.md) (if UI involved)
+> **Primary role**: [Tech Lead](../roles/engineering/tech-lead.md) (authors the design) · **Reviewer**: [Solution Architect](../roles/architecture/solution-architect.md) (Tariq — independently reviews the design before Build; the non-code analog of Rex) · **Escalation**: the human approver (enterprise / cross-project / new-tech-stack architecture) · **Supporting**: [UI Designer](../roles/design/ui-designer.md) (if UI involved)
 >
 > The Tech Lead **authors** the technical design; the Solution Architect **reviews** it. Author and reviewer are separate by design. When the design lands as a PR, `require-architecture-review.sh` gates the merge on Tariq's sign-off (Gate 3b) — the design must be sound before the team builds against it.
 
@@ -95,11 +97,11 @@ Skill reference: `.claude/skills/journey/SKILL.md`. Rendering decision rationale
 |----------|-------|--------|
 | Write technical design | Tech Lead / Senior Engineer | Design document |
 | Design review (`/design-review`) | Solution Architect (Tariq) | Architecture sign-off or required changes |
-| Architecture escalation | Head of Engineering (if enterprise / cross-project / new tech) | Approval |
+| Architecture escalation | Human approver (if enterprise / cross-project / new tech) | Approval |
 | Break into tasks | Tech Lead | Task list with estimates |
 | Identify risks | Tech Lead | Risk register |
 
-> **"Have we decided this before?"** Before drafting a design, run `/agdr search <term>` (or `/agdr browse --category architecture`) to scan the portfolio's existing Agent Decision Records. The skill walks every managed project and the apexyard fork itself, so prior calls on auth, data layers, or vendor choices surface in seconds rather than getting silently re-litigated.
+> **"Have we decided this before?"** Before drafting a design, run `/agdr search <term>` or `/agdr browse --category architecture`. This searches the managed projects and the ApexYard fork, so prior decisions about authentication, data layers, or vendors are easy to find and do not get reconsidered by accident.
 
 ### Exit Criteria
 
@@ -131,7 +133,7 @@ Skill reference: `.claude/skills/journey/SKILL.md`. Rendering decision rationale
 
 ### Pre-Build Gate (MANDATORY)
 
-DO NOT START CODING until these exist in your ticket tracker:
+Do not start coding until the ticket tracker contains all of the following:
 
 | Requirement | How to Verify |
 |-------------|---------------|
@@ -142,7 +144,7 @@ DO NOT START CODING until these exist in your ticket tracker:
 
 ### One Ticket at a Time (MANDATORY)
 
-Work on ONE ticket at a time. Complete it fully before starting the next.
+Complete one ticket before starting the next. The ticket is not complete until its PR, review, and QA work are complete.
 
 ```
 WRONG:
@@ -157,23 +159,23 @@ RIGHT:
 ### Development Flow
 
 ```
-1. Create branch from main
+1. Create a branch from `main`.
    git checkout -b feature/TICKET-ID-description
 
-2. Implement in small commits
+2. Implement in small commits.
    - Follow architecture principles
    - Follow coding conventions
    - Write tests as you go
 
-3. Keep branch updated
+3. Keep the branch updated.
    git rebase main regularly
 
-4. Self-review before PR
+4. Review your own work before opening the PR.
    - Run lint/format
    - Run tests locally
    - Review own diff
 
-5. Create PR with description
+5. Create the PR with a description that answers:
    - What: Summary of changes
    - Why: Link to ticket
    - How: Technical approach
@@ -250,6 +252,12 @@ See `.claude/rules/workflow-gates.md` § "Migration Gate (3a)" for the mechanica
 | Design review | Design (if UI) | Approval |
 | Approve PR | Reviewer | Merge ready |
 
+After Rex posts APPROVED, `/code-review` follows `qa.pre_merge_offer` (`ask`, `always`, or `never`).
+With `ask`, it offers Salim's acceptance-criteria check before merge. Choosing `no` keeps the post-merge QA flow.
+With `always`, Salim checks the PR branch. With `never`, the offer is skipped.
+Salim posts a SHA-stamped result on the PR. A failed criterion stops the review handoff before human merge approval.
+Pre-merge QA is not a merge gate. Only the human-invoked `/approve-merge` approves and merges.
+
 ### Review Checklist
 
 - [ ] Follows architecture principles
@@ -298,6 +306,17 @@ In Progress --> In Review --> QA --> Done
 | Regression check | QA Engineer | No regressions |
 | Sign-off | QA Engineer | Approval to close |
 
+When the `qa` label activates Salim, check for a complete pre-merge QA PASS on the linked PR.
+
+Reuse a complete pre-merge QA PASS only when its stamped SHA matches the merged PR's final head SHA, or carries over to it.
+This is the PR head commit when it merged (the MR head SHA on GitLab).
+A PASS stamped with an earlier head counts only when `rex_approval_carries_over` returns `true` from that head to the final head (AgDR-0330).
+Accept reports only from the repository owner, a member or a collaborator, or the account that posted the Rex review.
+On GitHub, verify `author_association` of `OWNER`, `MEMBER` or `COLLABORATOR`, or the Rex account match.
+Otherwise, run post-merge QA as usual.
+
+Record the reused result in the post-merge sign-off. If evidence is incomplete, run QA now.
+
 ### If QA Finds Issues
 
 1. QA creates bug ticket linked to original
@@ -336,7 +355,7 @@ In Progress --> In Review --> QA --> Done
 
 ## Phase 7: Monitor
 
-> **Primary role**: [SRE](../roles/engineering/sre.md) · **Escalation**: [Head of Engineering](../roles/engineering/head-of-engineering.md) on sustained incident · **Trigger**: deployment to production, first 24-48h watch window
+> **Primary role**: [SRE](../roles/engineering/sre.md) · **Escalation**: [Tech Lead](../roles/engineering/tech-lead.md), then the human approver, on sustained incident · **Trigger**: deployment to production, first 24-48h watch window
 
 ### Entry Criteria
 
@@ -369,12 +388,12 @@ Every phase has a primary role that activates automatically when the phase start
 | Phase | Primary role | Supporting roles |
 |-------|--------------|------------------|
 | Planning | [Tech Lead](../roles/engineering/tech-lead.md) | [Product Manager](../roles/product/product-manager.md), Engineers |
-| Technical Design | [Tech Lead](../roles/engineering/tech-lead.md) (author) | [Solution Architect](../roles/architecture/solution-architect.md) (reviewer, gate), [Head of Engineering](../roles/engineering/head-of-engineering.md) (escalation), [UX Designer](../roles/design/ux-designer.md) / [UI Designer](../roles/design/ui-designer.md) |
+| Technical Design | [Tech Lead](../roles/engineering/tech-lead.md) (author) | [Solution Architect](../roles/architecture/solution-architect.md) (reviewer, gate), human approver (escalation), [UI Designer](../roles/design/ui-designer.md) |
 | Build | [Backend Engineer](../roles/engineering/backend-engineer.md) / [Frontend Engineer](../roles/engineering/frontend-engineer.md) | [Tech Lead](../roles/engineering/tech-lead.md) |
 | Code Review | [Tech Lead](../roles/engineering/tech-lead.md) + Rex | [Security Auditor](../roles/security/security-auditor.md) (if auth), [UI Designer](../roles/design/ui-designer.md) (if UI) |
 | QA | [QA Engineer](../roles/engineering/qa-engineer.md) | Engineers (bug fixes) |
 | Deploy | [Platform Engineer](../roles/engineering/platform-engineer.md) | [SRE](../roles/engineering/sre.md) |
-| Monitor | [SRE](../roles/engineering/sre.md) | [Head of Engineering](../roles/engineering/head-of-engineering.md) (escalation) |
+| Monitor | [SRE](../roles/engineering/sre.md) | [Tech Lead](../roles/engineering/tech-lead.md), human approver (escalation) |
 
 ---
 

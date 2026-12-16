@@ -10,11 +10,15 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@earendil-works/pi-coding-agent": "^0.80.3"
+    "@earendil-works/pi-coding-agent": "^1.7.0"
+  },
+  "overrides": {
+    "cross-spawn": "^7.1.0",
+    "minimatch": "^11.0.8"
   },
   "devDependencies": {
-    "@types/node": "^26.1.0",
-    "typescript": "^5.6.0"
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
   },
   "engines": {
     "node": ">=22"

@@ -1,6 +1,1060 @@
+## [v6.1.0] — 2026-12-11
+
+Minor release — 1 feature, 4 improvements.
+
+### Added (feat)
+
+- (#2291) install a local framework copy and one private portfolio repo — 47a37204
+
+### Changed (refactor / chore / docs)
+
+- (#2298) run the release smoke on the single-repo layout — bad8f12b
+- (#2294) remove the four deprecated skill aliases — 7768903b
+- (#2293) add the harness map — 25e57865
+- (#2290) correct the private-fork claim and read the repo first — 49fdbc5b
+
+### Upgrade notes
+
+- v6.1.0 removes `/approach`, `/tickets-batch`, `/spike-close` and `/prototype-close`. Use `/tech-design`, `/task --batch`, `/spike --close` and `/prototype --close`. The v6.0.1-to-v6.1.0 migration prints the file and line of each old name. See [Upgrading to v6.1.0](docs/upgrading.md#upgrading-to-v610).
+
+### Closes
+
+- Closes #2272
+- Closes #2297
+
+## [v6.0.1] — 2026-12-10
+
+Patch release — 3 fixes.
+
+### Fixed (fix)
+
+- (#2285) show the jq error when doctor cannot run jq — 0a6844a7
+- (#2283) show the git error when update --check cannot fetch upstream — be9cadfe
+- (#2282) start release-cli.yml as its own run so npm publish works — a7c712fa
+
+### Closes
+
+- Closes #2280
+- Closes #2281
+- Closes #2284
+
+## [v6.0.0] — 2026-12-09
+
+Major release. Review the [upgrade guide](docs/upgrading.md#upgrading-to-v600) before you update.
+The migration `v5.10.1-to-v6.0.0.sh` reports action items without changing user data (#2233).
+
+### Breaking changes
+
+- **Eight agent names disappear without aliases** (#2067). Action: replace removed names with [receiver names](docs/upgrading.md#agent-roster-23-to-15).
+- **Per-file updates become the default** (#1894, #1895). Action: use `--git-merge --rebase` for [history rebases](docs/upgrading.md#how-to-update-from-v5101).
+- **Three new CI workflows can fail in adopter forks** (#1890, #1910, #2044). Action: [configure or disable each check](docs/upgrading.md#new-ci-checks-in-your-repo).
+- **The opencode adapter changes location** (#2058, #2074). Action: [reinstall the adapter and restart opencode](docs/upgrading.md#harness-adapters).
+
+### Features
+
+- **CLI and installation:** the CLI supports interactive initialization, updates, migration, ticket starts, queue inspection, and checks.
+- **Skills and planning:** HTML diagrams, repository maps, decision backfill, and technical designs extend the planning tools.
+- **Reviews and verification:** verification steps, severity labels, progress notes, and review queues make handoffs explicit.
+- **Harness adapters:** agy and omp support extend the adapter set. opencode supports generated slash commands.
+- **Portfolio and worktrees:** ownership leases, disk reports, and cleanup proposals expose local resource use.
+- **Knowledge and documentation:** handbook schemas, generated indexes, and rule identifiers connect standards to review findings.
+- **Works check and convoy merges:** an opt-in works verdict runs the app on the host or in a container before merge. `/convoy` merges a queue of PRs in order. Finished worktrees are removed after merge.
+- **Release candidates and install:** ops repos move to a named release candidate through one update script. The install ping records the install channel.
+- **Azure DevOps:** a technical design and the Azure DevOps configuration, with Azure Boards as the issue axis.
+- **Opt-in extras:** a bulk-reader agent and skill (off by default), and a gate band with an approval pane plugin.
+- **Approval windows:** `/approve-window` lets the owner approve unattended merges on opted-in repos for a set time, up to 12 hours. Each merge in a window still needs Rex's posted approval at the head, green CI, an up-to-date branch, Hakim's approval for security changes and a QA pass when the repo requires one. PRs that touch protected paths always wait for the owner.
+- **Deprecated aliases:** `/tickets-batch`, `/spike-close`, `/prototype-close`, and `/approach` remain available in v6.0.0.
+  v6.1.0 removes them. Use the [replacement commands](docs/upgrading.md#deprecated-aliases-and-removal-schedule).
+
+- CLI and installation PRs: #1888, #1889, #1891, #1892, #1893, #1895, #1912, #1918, #1986, #2008, #2052, #2053, #2054, #2061, #2063, #2114.
+- Planning, skill, and workflow PRs: #1834, #1890, #1894, #1923, #1925, #1942, #1962, #1974, #1989, #1999, #2000, #2002, #2004, #2010, #2013, #2025, #2056, #2066, #2103, #2106, #2117, #2125, #2126, #2132, #2134, #2135, #2143, #2144, #2150, #2153, #2154, #2182, #2184, #2211, #2219, #2227.
+- Review and verification PRs: #1968, #2001, #2003, #2011, #2015, #2016, #2026, #2037, #2077, #2098, #2100, #2101, #2102, #2111, #2112, #2119, #2133, #2148, #2151, #2159, #2180, #2194.
+- Harness adapter PRs: #1908, #1959, #2065, #2140, #2171, #2198.
+- Portfolio and worktree PRs: #1943, #1969, #1976, #1983, #1984, #2076, #2078, #2079, #2082.
+- Knowledge and documentation PRs: #1878, #1879, #1884, #1905, #1906, #1910, #1920, #1921, #1933, #1936, #2007, #2019, #2036, #2041, #2044, #2049, #2051, #2067, #2131, #2137, #2142, #2145, #2146, #2147, #2202, #2215.
+- Works check, convoy, release candidate, Azure DevOps and extras PRs: #1922, #2228, #2229, #2230, #2231, #2232, #2234, #2242, #2243, #2244, #2245, #2246, #2247, #2252, #2253, #2254, #2255, #2257, #2259.
+- Approval window PR: #2275.
+
+### Fixes
+
+- Command parsing, path resolution, adapter, and workflow fixes: #1897, #1901, #1915, #1924, #1926, #1929, #1930, #1941, #1953, #1954, #1955, #1970, #1972, #1973, #1975, #1978, #1979, #1980, #1985, #2009, #2034, #2040, #2069, #2073, #2074, #2088, #2099, #2107, #2108, #2110, #2116, #2170, #2190, #2196, #2205, #2209, #2214, #2216, #2217, #2222, #2223, #2224, #2226.
+- Dependency, CI, conformance, and release smoke maintenance: #1904, #1917, #1931, #1949, #1950, #1951, #1960, #1964, #1971, #1977, #1982, #2020, #2021, #2022, #2058, #2080, #2081, #2136, #2155, #2172, #2173, #2199, #2207, #2210, #2213, #2221, #2225.
+- Release preparation, CI shards and dependency bumps: #2059, #2235, #2249, #2250, #2260, #2262, #2265.
+- Quality regression auth detection and merge-gate test timing: #2271, #2274.
+
+The release smoke covers installation, upgrade, and one governed change (#2221).
+The release cut also requires a manual macOS smoke run.
+
+### Thanks
+
+Thank you to the outside contributors to this release.
+
+- Code: @sudanese (#1941, #1942, #1943, #1976, #1983, #1984, #2140, #2170, #2171), @samahali (#2065, #2073, #2074, #2110), @bermawy-damlag (#2125, #2126, #2190), @ahmed-bermawy (#1959), @Amal-ZM (#2026), @MohammedEl-sayedAhmed (#1982), and @NagyWesley (#1834).
+- Issues: @abdoo303, @andrewa28, @baratsamara, @bermawy-damlag, @EmanMamdouhWaed, @HOSS11H, @MahmoudELSharawy, @MohammedEl-sayedAhmed, @rafik-wahid-cubeish, @samahali, @sts1078, @sudanese, @yahyakerba, @Youssef-AhmedX, and @zeyadsleem.
+
+## [v5.10.1] — 2026-10-24
+
+Patch release — 4 improvements.
+
+### Changed (refactor / chore / docs)
+
+- (#1873) harden the terraform-ci golden-path template — ce979c5c
+- (#1872) state the hook threat model in SECURITY.md — 953d4501
+- (#1868) add an after-the-release checklist to /release — f9fd80df
+- (#1869) credit five missing issue authors — 0024f0f6
+
+### Thanks
+
+- @SecFathy (Mohammed Fathy) reported the problems that #1872 and #1873 fix.
+
+## [v5.10.0] — 2026-10-22
+
+Minor release — 4 features, 34 fixes, 27 improvements.
+
+### Added (feat)
+
+- (#1797) gate review depth with a trusted tier script and add the Rex delta corpus — 7ba8c564
+- (#1794) warn when the ticket marker belongs to another session or branch — b4080e3b
+- (#1770) key the bootstrap, issue-skill and role-fired markers on the session id — 64e6e103
+- (#1767) add the /preflight skill and apexyard doctor — 1ac23c1f
+
+### Fixed (fix)
+
+- (#1861) detect the curl combined short-option output form as a file write — 8d17671b
+- (#1862) narrow the pin-tree token and close three tamper-gate gaps — 6c5dfff4
+- (#1850) route a continued verb and a variable verb after a redirection — 8b491660
+- (#1847) let review agents write their review body through a scoped Write tool — ab6034db
+- (#1851) accept a heredoc substitution commit message as a data sink — 8df77d5b
+- (#1852) read the commit message past a redirection — 615ac764
+- (#1849) treat a quoted heredoc that writes a file as data in commit-format — 569578bd
+- (#1844) strip a quoted heredoc body before push and commit routing — 2cbc0eaa
+- (#1841) read the push destination past a redirection — fa4d7464
+- (#1838) route git's dashed push and commit programs to the gates — 0f08be87
+- (#1835) route a git verb after a redirection to the push and commit gates — defd0597
+- (#1827) close the merge-gate scan classes found by the shape search — 0344451f
+- (#1804) block git aliases that run push or commit — 5eb65c0f
+- (#1807) block split merge phrases and the >& and >! redirect targets — 7f82bd5e
+- (#1811) let a valid worktree start its ticket and hash the warn claim — 61de7f75
+- (#1802) accept an ancestor merge-base when the plan records are unchanged — a9ecd9af
+- (#1795) share PR metadata across the merge gates in one dispatch — d970c194
+- (#1788) tell a forge auth or network error apart from a missing branch — a791285d
+- (#1793) stop an inherited Claude Code session id overriding the adapter id — 9f3ff671
+- (#1765) fix three merge-gate matcher bugs (#1757, #1758, #1760) — 4ef5feea
+- (#1778) handle a missing forge branch and cover printed commands — 1ba0c1fd
+- (#1769) restore the framework model when a routing override is removed — d63bb611
+- (#1771) let the operator make the portfolio first push — dd2065bf
+- (#1764) lay out laned BPMN on a grid and make lint fail on errors — afdcb067
+- (#1756) check or block five git option forms in the gates — 23d8387f
+- (#1755) skip apexyard body rules for external contributions — 27df313f
+- (#1754) make the shipped ORBIT example pass records-lint — 11114117
+- (#1753) resolve Git Bash mount paths with cygpath — 8cdb26fc
+- (#1750) resolve the push branch in the cd target repo — 2529becc
+- (#1752) report unsupported manifests as not scanned — 4a7283ee
+- (#1751) read commit checks when gh pr checks returns no result — 5713599c
+- (#1747) make push and commit gates read git global options — 7381e0f9
+- (#1746) make fork CI pass on upstream sync PRs — 46638333
+- (#1740) accept Windows path forms in POSIX gates — 9ba947d2
+
+### Changed (refactor / chore / docs)
+
+- (#1860) stop duplicate PR check runs cancelling each other — c206a7a8
+- (#1848) record that shell-text gates are guardrails — 98417717
+- (#1839) harden settings, hooks and pin against in-session tampering — 1200b6df
+- (#1843) pre-filter segments before write-target extraction — 7c6964a3
+- (#1826) test the Rex recount check with read-only source access — 088f48c4
+- (#1809) batch the carry-over walk and limit each gh call — cd52f975
+- (#1823) add shape-probe and recount checks to the Rex prompt — 7fbc265c
+- (#1820) make the local mawk command use mawk as awk — 4300e902
+- (#1821) fix the advisory review items from PR 1797 and PR 1799 — 98d9a39d
+- (#1817) remove macOS runners and cap CI run volume — b3236f8f
+- (#1799) add a runbook for more than one session on one project — 41cc7c28
+- (#1791) make a fresh spawn the default and draft the harness requests — 663161f7
+- (#1800) clear three small review findings — 9e4f75af
+- (#1787) run the harness adapter unit tests on pull requests — 1a634f19
+- (#1784) bump @opencode-ai/plugin — 144d552b
+- (#1786) bump the codeql-action group with 3 updates — 226c8f71
+- (#1785) bump @earendil-works/pi-coding-agent — af65762c
+- (#1779) record the per-agent effort spike as discarded — cd71acd4
+- (#1766) cycle 2026-10-19 reconciliation and o7 slice — e48bbc49
+- (#1768) revision 5, a working DevOps base for every project — f501ad2b
+- (#1734) bump the pi-minor-and-patch group — cee2d239
+- (#1733) bump the opencode-minor-and-patch group — f5c447f9
+- (#1732) bump ossf/scorecard-action from 2.4.4 to 2.5.0 — 91e99189
+- (#1702) bump actions/upload-artifact from 7.0.1 to 7.0.2 — 1c57364b
+- (#1701) bump actions/setup-node from 7.0.0 to 7.1.0 — 21e24a41
+- (#1700) bump the codeql-action group across 1 directory with 3 updates — 0713cc18
+- (#1728) renumber the Windows path AgDR to AgDR-0246 — 3630f7cf
+
+### Closes
+
+- Closes #1533
+- Closes #1534
+- Closes #1723
+- Closes #1730
+- Closes #1736
+- Closes #1739
+- Closes #1741
+- Closes #1742
+- Closes #1743
+- Closes #1744
+- Closes #1748
+- Closes #1759
+- Closes #1763
+- Closes #1772
+- Closes #1776
+- Closes #1780
+- Closes #1781
+- Closes #1782
+- Closes #1783
+- Closes #1792
+- Closes #1796
+- Closes #1798
+- Closes #1801
+- Closes #1803
+- Closes #1806
+- Closes #1808
+- Closes #1813
+- Closes #1814
+- Closes #1819
+- Closes #1824
+- Closes #1825
+- Closes #1831
+- Closes #1832
+
+## [v5.9.0] — 2026-10-15
+
+Minor release — 25 features, 6 fixes, 41 improvements.
+
+Behaviour change: the active ticket now lives in each working tree's git dir (#1576, AgDR-0222). `/start-ticket` writes `apexyard-ticket` into the git dir of the tree you run it in. Each linked worktree needs its own `/start-ticket`. `git worktree remove` deletes the marker with the worktree.
+
+### Upgrade notes
+
+- After you run `/update`, read `/start-ticket` again. It now writes two markers.
+- Nothing that passed the ticket gate before this release is blocked by it. Old markers under `.claude/session/` are still read wherever they were read before. A marker in a tree's git dir wins over them.
+- `/start-ticket` and `/fan-out` still write the old markers too. A rollback to the previous release, or a session that still runs the old hooks after `/update`, keeps its ticket.
+- A SessionStart notice lists the old markers it finds. It is information, not an error.
+- A stale `<git dir>/apexyard-ticket` outranks a newer old-layout file in two cases. One is a rollback followed by a second `/update`. The other is a session that follows the old `/start-ticket` text and writes only the old marker. Run `/start-ticket` again in each tree, or delete the stale marker. A staleness check is a follow-up (follow-up: to be filed).
+- The SessionStart notice lists only old markers that no marker in the same tree's git dir shadows.
+- A later, explicitly breaking release stops reading and writing the old markers. Its upgrade notes will say so.
+
+### Added
+
+- The optional `apexyard-bootcamp` pane guides students through nine Corner Shop modules (#1680). Commands control navigation. Matching tool calls tick checkpoints. The store keeps progress across restarts.
+- The Bash dispatcher and the ticket-first gate fail closed (#1623, AgDR-0228). The `dispatch-bash.sh` and `require-active-ticket.sh` entries in `.claude/settings.json` set `onFailure` to `block` with timeouts of 20 and 10 seconds, taken from the profile in `docs/perf/hook-fail-closed-profile-2026-10.md`. `onFailure` needs Claude Code 2.1.295 or later. An older client ignores the field. `docs/hooks-fail-closed.md` describes the behavior, the `claude --settings '{"disableAllHooks": true}'` escape hatch, and the version finding. `bin/hook-timing-profile.py` measures hook timing. `bin/check-escape-hatch.sh` tests the escape hatch. A new workflow runs `claude plugin validate --strict` on the marketplace with a pinned Claude Code version.
+- `bin/token-cost.py` reports the token and time cost of a session (#1624). It has a session view, a reviewer view and a forge view of me2resh/apexyard PRs. `docs/perf/token-cost.md` gives the usage and the counting rules. The 2026-10-10 baseline is in `docs/perf/token-cost-baseline-2026-10-10.md`.
+- `apexyard-explainer` shows one plain sentence for each tool call in a pane (#1661). It uses templates and keeps the last five lines in session memory. `/explainer-toggle` opens or closes the pane.
+
+### Changed
+
+- Inside `dispatch-bash.sh`, a crashed or killed `require-active-ticket.sh` now blocks the Bash call, as the merge gates do. It warned before. `block-reviewer-ci-wait.sh` stays fail open on purpose, because it is a cost guard (#1623).
+- The ticket gate, the migration gate, the AgDR spike exemptions, the tracker-repo guard and `/status` read the marker through one resolver. It finds a marker in a validated tree's git dir without a git process, so `GIT_DIR` and git config cannot redirect that lookup. The old-layout resolution keeps its old git calls until the breaking release.
+- A marker in a git dir counts only for the ops fork and registered clones. A registered clone sits under the workspace dir, or at the `workspace:` path of its registry entry. Other trees use the old markers, as before.
+- The marker's repo must belong to its tree. A project clone takes only a ticket of its own registry entry, and the ops fork takes no ticket of a registered project. `/start-ticket` stops when the project's clone does not exist.
+- `/fan-out` writer worktrees under `.claude/worktrees/` are gated since AgDR-0219, and the helper writes both markers for them.
+- A spike marker in one project no longer exempts a change in another project.
+- `/fan-out` creates each writer worktree from its task's own repo and writes the markers for it.
+- `/approve-merge` offers to remove the merged PR's worktree. It asks first and never uses `--force`.
+- The macOS hook test run is cheaper (#1613, AgDR-0229). `_lib-extract-pr.sh` skips five process launches whose result is known in advance, so one call of `block-merge-on-red-ci.sh` takes 81 ms instead of 139 ms on macOS. No gate decision changes. `bin/run-hook-tests.sh` packs `--shard I/N` by the measured weights in `bin/hook-test-weights.txt` and keeps round-robin when that file is missing. Five merge-gate tests write the same mock text in every case. The report is `docs/perf/hook-test-profile-2026-10-round2.md`.
+- A records PR may use the branch `orbit/<initiative-id>-<description>` and the title `docs(orbit/<initiative-id>): <description>` without a ticket (#1673). `validate-branch-name.sh`, `validate-pr-create.sh` and the PR title check allow this only when every changed file is under `docs/orbit/`. They compare the branch with a remote-tracking trunk ref. They block when they cannot tell, and the message names the normal `{type}/{TICKET-ID}-{description}` shape. The branch resolves the longest existing Plan ID prefix and blocks unknown initiatives. The PR body and commits carry `Initiative: plan-<initiative-id>`. Records lint blocks cross-initiative records and unreferenced snapshots. Review gates, merge gates and per-PR approval do not change.
+
+### Added (feat)
+
+- (#1722) ship the hardened typescript-nextjs starter — 454515c0
+- (#1721) let a slice PR propose the next slice — 9c60047a
+- (#1716) generate a project at the stack-agnostic floor — 1ddd8d73
+- (#1714) let a slice PR carry its own ORBIT progress — fa31b704
+- (#1709) add the hosting-first /scaffold interview and scaffold spec — 27de5bdb
+- (#1689) approve a merge or design review from a menu — f08a17da
+- (#1685) let a sanctioned reviewer write to its session scratchpad — 3bae7412
+- (#1687) write the rule-body exclude per clone — d83489f3
+- (#1688) let agent reviews post as an opt-in GitHub App — e7d1c5f5
+- (#1681) add the Bootcamp pane, a guided presentation beside the session — d1cea51f
+- (#1678) start review and audit agents lean and trim Hakim and Tariq — e6ce53ce
+- (#1666) add the apexyard-explainer pane plugin — 832ed3b4
+- (#1676) ORBIT pane shows initiatives and work in flight — 739888bc
+- (#1663) make the skill bodies on the execution path short — e1d1f3a3
+- (#1652) trim Rex input tokens with omitClaudeMd and a floor-rules block — 9b25c837
+- (#1651) run reviews in parallel by detecting review agents by type — 425a4ab2
+- (#1648) fail closed on the dispatcher and ticket-first gates — 48929388
+- (#1631) add the apexyard-status band as a fork-only plugin — 919081a7
+- (#1634) reviewers check CI once and never wait — be687ba7
+- (#1633) add one script that reports token and time cost — f76b86fb
+- (#1630) add records lint, cycle PR flow and live status to /orbit — 49c39add
+- (#1629) mine Rex-approved commits that Hakim or Tariq rejected — bbb2ba49
+- (#1608) add the apexyard plugin marketplace with the orbit plugin — d5b2095c
+- (#1584) store the ticket marker in each working tree's git dir — c40c4c79
+- (#1583) load a managed project's context on first touch — ea237219
+
+### Fixed (fix)
+
+- (#1672) add a blank line after a new Checks heading — 3ae6d00b
+- (#1668) read a brace for body like do in the reviewer CI-wait guard — 1b5454ad
+- (#1657) treat jq arguments as data in merge-command detection — 28548371
+- (#1642) lint only changed text fields in records — 3e92ebe8
+- (#1606) govern ORBIT ticket prefixes from orbit.governed_prefixes — d276b2f3
+- (#1607) read every repo flag spelling in the merge gates — 48826140
+
+### Changed (refactor / chore / docs)
+
+- (#1719) cut the o2 starter slice — 59290075
+- (#1717) slice PRs propose the next slice (revision 5) — 7d1e09d4
+- (#1712) let Rex review a Reconciliation in the PR diff (revision 4) — 31804dec
+- (#1711) show slice progress at merge (revision 4) — 73267ccb
+- (#1710) name the initiative, reconcile o1 and cut the o2 floor slice — 0890c021
+- (#1707) revision 2 and slice o1 — a9e9ab1a
+- (#1695) require a recorded operator interview before a Plan revision — 7fa4e16a
+- (#1667) fix disagreement miner grouping and verdict edge cases — e68ea138
+- (#1691) light CI per PR, full matrix on merge, nightly and release — 14e09533
+- (#1693) add scaffold initiative records — 81b0e545
+- (#1692) reconcile o6 evidence — a64323a2
+- (#1686) keep ORBIT criteria short and record proof separately — edf06198
+- (#1675) allow orbit/ records branches without a ticket — e3e2a60f
+- (#1683) accept a chain of clean base merges in carry-over — cba7a49e
+- (#1684) keep zsh path variables raw and silence the zsh export warning — e93df705
+- (#1679) refresh ready-to-merge PRs after each merge — 400db9b4
+- (#1670) add the o5 effort spike and o2 build slices — 7ace6ba6
+- (#1659) cut macOS hook test cost with exact fast paths and weighted shards — 0eda7851
+- (#1656) close remaining reviewer CI-wait patterns and cut hook cost — 3a31d4eb
+- (#1658) let adopters add review agent types to the review lock — d740fbee
+- (#1655) make the handoff leak-scrub test prove the scrub works — 5c7bee70
+- (#1654) add the o5 and o6 slices and reconcile the token plan at 9b25c83 — d2af086f
+- (#1646) record the auto-compaction window spike and recommended setting — 8c7ef8be
+- (#1647) add the o9 slice so reviews run in parallel — 7d314c04
+- (#1645) record AgDR-0226, the ORBIT Initiative replaces Plan — ba80f6cb
+- (#1643) check Rex carry-over before a refresh re-review — cf3e4070
+- (#1635) record token plan r3 cycle after o1, o4 and o8 merged — db03eb04
+- (#1628) reconcile the orbit-build plan at 49a2979 — 0234ea50
+- (#1622) record token plan r2 cycle with AgDR-0225 — 49a2979b
+- (#1621) add the o1 slice of the token-efficiency plan — 692c17e8
+- (#1620) record the ORBIT plan for token efficiency — 9ae097ac
+- (#1617) record the ORBIT plan for gate hardening and golden paths — bace9dbc
+- (#1615) profile the slowest hook tests and cut redundant work — 6d2ef1ba
+- (#1614) split the macOS hook-test job into four shards — 53f0baea
+- (#1610) share one quoted-flag parser across four hooks — 2fe379f7
+- (#1611) share one awk-with-fallback helper and one line join — 20f721c2
+- (#1605) bump TypeScript to 7.0.2 in both harness adapters — 7a142139
+- (#1609) bound project-context reads and read frontmatter safely — 072b4404
+- (#1600) credit NagyWesley as a code contributor — 7771238f
+- (#1602) batch the harness-adapter minor and patch bumps — 02392d02
+- (#1597) credit new contributors and issue authors in the README — f3b23610
+
+### Closes
+
+- Closes #1576
+- Closes #1585
+- Closes #1586
+- Closes #1587
+- Closes #1588
+- Closes #1596
+- Closes #1598
+- Closes #1599
+- Closes #1601
+- Closes #1603
+- Closes #1604
+
+## [v5.8.0] — 2026-10-08
+
+Minor release — 14 features, 50 fixes, 26 improvements.
+
+Behaviour changes:
+
+- The optional search MCP integration is removed (#1537). `grep` and `Read` are the one documented search path. Any `mcp_search` keys in your config are now unused; the migration script lists them.
+- Edits under `.claude/worktrees/` now need an active ticket, like any other source edit (#1531).
+- With ORBIT on, slice tickets need a slice record first (#1565), and a run warns about outcomes with unmet criteria and no slice (#1570).
+- The merge gate blocks a fork PR whose workflow runs wait for approval (#1519), and checks the head workflow runs on every merge (#1536).
+- Pushes are scanned for private project references (#1528).
+- ORBIT `default_planning` in the registry now accepts the YAML spellings `True`, `yes` and `On` as on. An unknown value warns and uses the global default. Before, those values turned the slice gate off.
+
+### Added (feat)
+
+- (#1574) warn about ORBIT outcomes with unmet criteria and no slice — accc5111
+- (#1451) exempt repos you contribute to but do not govern from the PR-title gate — e0429d0d
+- (#1571) require an ORBIT slice record before slice tickets — 226b7741
+- (#1450) tell a fork owner when the hook that blocked them is stale — b48db2f6
+- (#1442) add a Rex MISS corpus entry for PR #1289 — 6c05fcb8
+- (#1444) report tracker_list completeness so a short read is never zero — 7544b9e1
+- (#1500) check PR bodies, Tariq reviews and AgDRs for completeness — 483639ae
+- (#1499) add a build.isolation setting and keep worktrees as the default — 1c09d097
+- (#1498) offer a QA run after Rex approves and before merge — 12a319af
+- (#1469) audit Python dependencies alongside npm — 449a6ef7
+- (#1463) present operator choices through the AskUserQuestion wizard — 8c6f52cd
+- (#1454) add /orbit handoff for one issue per slice — 250c9b99
+- (#1443) carry Rex approval across a clean base merge, skip refresh when nothing overlaps — 9ac9d9eb
+- (#1429) add an advisory writing-profile check to the pre-push hook — 6a4b89e7
+
+### Fixed (fix)
+
+- (#1581) accept GitHub Enterprise `host/owner/repo` values in the red-CI gate — 70e80b40
+- (#1581) pass a raw 0x1E byte through the legacy JSON-escape decoder — 70e80b40
+- (#1581) read YAML boolean spellings for ORBIT default_planning — bb6e36a1
+- (#1580) pass the #1182 parity case when the parent hook predates #1182 — 21808e5a
+- (#1575) scan for private references at push time — b312ca86
+- (#1573) gate worktree source writes under .claude/worktrees/ — a83d5c1f
+- (#1569) read the PR target from the continuation-joined command — edff499e
+- (#1567) isolate hook tests from the live session pin and caches — 259344bf
+- (#1566) join backslash-newline continuations on the jq-failure path — 27f75650
+- (#1554) decode merge-gate fallback escapes in one awk pass — cc6aaa90
+- (#1557) process long commands linearly in the write detector and PR gate — fa095d0a
+- (#1560) block a partial runs page even when validation fails — a9a87b9c
+- (#1548) join dispatcher continuations with awk under bash 3.2 — 29a97791
+- (#1546) detect argv-list merges and align the merge variable check — 7548833f
+- (#1545) check head workflow runs on every merge — ae7f4dee
+- (#1544) keep the badge test out of the real global git config — 196c16e8
+- (#1520) block the merge when a fork PR's workflow is waiting for approval — 837b0c40
+- (#1530) route push and commit gates for compound commands — dc0ee1dc
+- (#1524) match the whole no-checks message in the red-CI gate — e901e2fc
+- (#1522) close split-word and comment-join gaps in the tracker-repo gate — 6342331b
+- (#1518) allow a literal reviewer worktree add outside governed trees — b7c78296
+- (#1516) see versioned Python writes and fail closed when a here-doc cannot be read — 3956e92f
+- (#1493) read a repository flag on a continued line in the tracker gate — 339dd4a1
+- (#1485) detect --output, sort -o, yq -i and bundled python -c writes — e119968c
+- (#1487) match a relative migrations/ path with or without a leading ./ — 0b77d006
+- (#1484) let a sanctioned reviewer write inside a temporary scratch clone — c94059d0
+- (#1482) exempt origin only when it is provably public, and catch URL-form slugs — 53888fa8
+- (#1486) let the tracker gate read allowlisted data as data — f3457d60
+- (#1475) stop Cursor listing a framework skill and its override twice — 114ecad1
+- (#1473) treat the search MCP as optional and describe the fallback — 860df293
+- (#1474) isolate each tracker config read from an inherited reader — 337ce458
+- (#1476) catch private slugs in URLs and align the runtime exemptions — fe74f868
+- (#1471) guard POSIX-sourced libraries against bash-only syntax — 88dbdc5b
+- (#1470) scan staged files bytewise so non-UTF-8 lines are not skipped — 52879147
+- (#1472) skip must-block fail-before proofs when a snapshot is absent — c9af4e55
+- (#1466) stop the write detector reading quoted and heredoc text as commands — b60bc689
+- (#1467) print the legacy-marker advisory only for git mutations — 9dd5d088
+- (#1365) stop flagging override-only config keys as deprecated — 35217ead
+- (#1375) match the python open() mode token instead of any char in the call — bb447a9a
+- (#1374) pin markdownlint-cli2 to the version CI uses — 1310296a
+- (#1462) close leak-hook over-blocking and inherited gaps — 58795fea
+- (#1465) isolate the carry-over check from local git state — 0947570a
+- (#1457) let registered projects marked public pass the leak hooks — 75c768db
+- (#1453) remove old private project references from framework docs and fixtures — 2482e73e
+- (#1357) name the quoted origin of a fabricated write target — 378623ed
+- (#1371) surface tracker CLI errors at hook call sites — 2a2c2761
+- (#1415) detect >&word redirects and the sed write forms — d3aa5cd1
+- (#1364) exempt dependency-bot branches from the branch-name gate — 6dcbdee7
+- (#1412) escape the backticks on generate-mermaid.sh line 93 — 4eeeefb5
+- (#1413) warn on an empty DFD snapshot section, and drop the unused template claim — 40de4068
+- (#1411) fence the DFD snapshot's Mermaid block once — 1ab0bef2
+- (#1432) exempt the upstream repo and owner forms in the staged leak check — abcfc2d7
+- (#1428) run pre-push commands from the git-native hook against the pushed repo — 9e3b2d90
+
+### Changed (refactor / chore / docs)
+
+- (#1556) close the remaining argv-merge detection gaps — e13a2116
+- (#1563) move the pi adapter to pi-coding-agent 1.x — 671888b6
+- (#1562) run the hook test suite across jq 1.7/1.8 and on macOS — 981c880f
+- (#1553) harden the red-CI gate per the #1545 security advisories — c7854866
+- (#1542) fix the undici alerts in the pi adapter — 70764fc7
+- (#1539) remove the optional search MCP integration — dee2265c
+- (#1517) keep the raw merge scan for three more execution shapes — 50cceed7
+- (#1515) say the earlier origin proof stays when gh is missing — b6a683a2
+- (#1514) compare the pre-push session pin by file identity — 246f9b6c
+- (#1513) time-limit the release PR-body lookup and warn on a scoped commit with no PR — a51c1520
+- (#1512) pin the CI snapshot proofs by full SHA and check them after the fetch — 637a5a46
+- (#1511) fail closed on tracker continuations the join does not model — 95f0fc54
+- (#1510) use a synthetic repo name in the search-config test fixture — ced51b39
+- (#1497) read merge words in data as data, and fail closed on an empty library — d863f74e
+- (#1495) close only issues the PR body closes, and list lines a release removes from main — ef1c6382
+- (#1496) run fail-before proofs in CI, harden the drift test, widen the POSIX check — b09f2563
+- (#1494) give install advice only for a valid pin and handle linked worktrees — b6ad9385
+- (#1481) apply the docs follow-ups from the #1419, #1420 and #1422 reviews — 5c1ebc49
+- (#1488) hash-pin the dependency audit tools and close the PR #1469 advisories — f86eec3d
+- (#1468) pin the staged leak check on empty registry lists — b84dd8a4
+- (#1464) record the Jev routing spike as discarded — 7a86bfcf
+- (#1447) record the ORBIT plan for building with ORBIT in ApexYard — 0c9f3688
+- (#1430) design dependency audit ecosystem dispatch — b9e3a22a
+- (#1139) bump the codeql-action group across 1 directory with 3 updates — 545b4492
+- (#1143) bump DavidAnson/markdownlint-cli2-action from 24.1.0 to 24.2.0 — 6dc28e12
+- (#1427) restore two contributor rows and correct the skill count — 81ae7eed
+
+### Closes
+
+- Closes #1336
+- Closes #1341
+- Closes #1343
+- Closes #1359
+- Closes #1362
+- Closes #1363
+- Closes #1366
+- Closes #1372
+- Closes #1377
+- Closes #1379
+- Closes #1381
+- Closes #1383
+- Closes #1402
+- Closes #1403
+- Closes #1407
+- Closes #1408
+- Closes #1418
+- Closes #1431
+- Closes #1434
+- Closes #1436
+- Closes #1456
+- Closes #1459
+- Closes #1460
+- Closes #1461
+- Closes #1477
+- Closes #1478
+- Closes #1479
+- Closes #1480
+- Closes #1483
+- Closes #1489
+- Closes #1490
+- Closes #1491
+- Closes #1492
+- Closes #1501
+- Closes #1502
+- Closes #1503
+- Closes #1504
+- Closes #1505
+- Closes #1506
+- Closes #1507
+- Closes #1508
+- Closes #1509
+- Closes #1521
+- Closes #1523
+- Closes #1526
+- Closes #1527
+- Closes #1528
+- Closes #1531
+- Closes #1536
+- Closes #1537
+- Closes #1540
+- Closes #1543
+- Closes #1547
+- Closes #1549
+- Closes #1550
+- Closes #1551
+- Closes #1552
+- Closes #1555
+- Closes #1558
+- Closes #1559
+- Closes #1564
+- Closes #1565
+- Closes #1568
+- Closes #1570
+- Closes #1577
+
+## [v5.7.0] — 2026-09-27
+
+Minor release — 2 features, 9 fixes, 1 improvement.
+
+Behaviour change: `/approve-merge` now stops a merge when the PR is behind its base branch (#1406). The check is on by default. Set `merge.require_up_to_date` to `false` in `.claude/project-config.json` to turn it off.
+
+### Added (feat)
+
+- (#1420) make reviews faster with a severity bar, delta re-reviews and CI-first testing — 020fbab
+- (#1351) add opt-in ORBIT planning adapter — 6d8f24b
+
+### Fixed (fix)
+
+- (#1419) block a merge when a merge gate cannot load a library — cdb57f1
+- (#1406) stop a merge when the PR is behind its base, and make /release-sync keep main-only changes — c16860e
+- (#1404) honor the active ticket for unparsed write targets, and document a reviewer test path — 9d46ee2
+- (#1400) scope the active-reviewer marker per session and stop owner-name leak false blocks — 5c12554
+- (#1397) cover .astro in the design gate, exempt Alembic env.py, and warn when config overrides drop defaults — d60a0d4
+- (#1399) validate Mermaid in every diagram-producing skill and align the DFD template with threat-model — 5be9ecb
+- (#1355) stop Claude Code always-loading rule bodies — 6870a8b
+- (#1373) skip CodeQL analysis outside the upstream repository — c66d7c5
+- (#1353) pass Orbit record root to validation — 7e561ec
+
+### Changed (refactor / chore / docs)
+
+- (#1398) load the writing rule in every agent, add a no-search-MCP fallback, and make Rex verify acceptance criteria — 2b6ed42
+
+### Closes
+
+- Closes #1350
+- Closes #1354
+- Closes #1370
+- Closes #1376
+- Closes #1385
+- Closes #1386
+- Closes #1390
+- Closes #1396
+
+## [v5.6.3] — 2026-09-18
+
+Patch release — 15 fixes, 7 improvements.
+
+v5.6.2 had no Released-From trailer. `/release-sync` for that tag landed at the tip of `dev`, so the default changelog range was empty (#872). This section lists first-parent commits after `08e694b` that were not in v5.6.0–v5.6.2.
+
+### Fixed (fix)
+
+- (#1344) rank git -C commit path above payload cwd — 0c5cf1c
+- (#1339) run merge gates on wrapped merge helper — b768d22
+- (#1337) keep adapter hook tests green without yq — cd26bbc
+- (#1334) pass tracker CLI stderr through remaining adapters — 45506d3
+- (#1316) harden split-portfolio adapter trust — 8b7c02b
+- (#1329) surface tracker CLI errors from tracker_create — 8e0e60a
+- (#1326) restore /update chain across v5.6.0–v5.6.2 — 8883d61
+- (#1314) anchor split-portfolio adapter resolution — 9da26a4
+- (#1310) make AgDR identifiers unique — cca0198
+- (#1309) batch markdownlint pre-push paths on Windows — e9c95e0
+- (#1308) preserve update sync ancestry — df688bc
+- (#1307) classify delegated gate scripts as trust-chain — 160a5c7
+- (#1306) reject hookless split-portfolio session pins — 4f7af44
+- (#1305) prefer v2 fork anchor in nested child scan — bf43d48
+- (#1295) continue after adapter prerequisite drift — 3e4c234
+
+### Changed (refactor / chore / docs)
+
+- (#1333) add ahmedashraffcih to the code contributors row — 3250e2e
+- (#1331) lock SessionStart dispatcher lists and failure paths — d1eea7c
+- (#1330) validate Rex review body before the marker write — c217498
+- (#1324) load rule bodies on demand — 51055e5
+- (#1321) collapse SessionStart hook fan-out — 3953d50
+- (#1320) dispatch Bash PreToolUse hooks once — fdbe2f2
+- (#1312) native-first Cursor overlay — 8e12865
+
+### Closes
+
+- Closes #1294
+- Closes #1298
+- Closes #1301
+- Closes #1304
+- Closes #1311
+- Closes #1313
+- Closes #1315
+- Closes #1317
+- Closes #1318
+- Closes #1319
+- Closes #1322
+- Closes #1323
+- Closes #1338
+
+## [v5.6.2] — 2026-09-14
+
+Patch release — 1 fix.
+
+### Fixed (fix)
+
+- (#1292) handle repo-less adapter registry entries — 08e694b
+
+### Closes
+
+- Closes #1292
+
+## [v5.6.1] — 2026-09-14
+
+Minor release — 2 features, 1 improvement.
+
+### Added (feat)
+
+- (#1289) make harness adapters framework defaults — e466542
+- (#1288) install and audit portfolio harness adapters — bd78903
+
+### Changed (refactor / chore / docs)
+
+- (#1287) record portfolio harness adapter decision — d5ad998
+
+### Closes
+
+- Closes #1286
+
+## [v5.6.0] — 2026-09-14
+
+Minor release — 1 feature, 1 improvement.
+
+### Added (feat)
+
+- (#1288) install and audit portfolio harness adapters — bd78903
+
+### Changed (refactor / chore / docs)
+
+- (#1287) record portfolio harness adapter decision — d5ad998
+
+### Closes
+
+- Closes #1286
+
+## [v5.5.2] — 2026-09-13
+
+Patch release — 6 fixes, 2 improvements.
+
+### Fixed (fix)
+
+- (#1281) support large PR file lists in merge gates — 4965d40
+- (#1277) require explicit tracker repo across projects — 831e9fa
+- (#1279) restore structured Rex review reports — dc3883a
+- (#1276) find nested ops fork under enclosing repo — 6b98e58
+- (#1275) allow orchestrator review worktree setup — 2cdf62f
+- (#1274) resolve review scanner from ops pin — d665f73
+
+### Changed (refactor / chore / docs)
+
+- (#1282) isolate search config fixtures — d5e88cb
+- sync dev after v5.5.1 release — 98a4f58
+
+### Closes
+
+- Closes #1261
+- Closes #1268
+- Closes #1270
+- Closes #1271
+- Closes #1272
+
+## [v5.5.1] — 2026-09-11
+
+Patch release — 1 improvement.
+
+### Changed (refactor / chore / docs)
+
+- (#1260) credit issue contributors across repository history — 3c50de0
+
+### Closes
+
+- Closes #1259
+
+## [v5.5.0] — 2026-09-10
+
+Minor release — 8 features, 48 fixes, 21 improvements.
+
+### Added (feat)
+
+- (#1239) split issue and review tracker hosts — 1796a60
+- enforce controlled technical writing for new artifacts — f468a0e
+- (#1191) require browser evidence in QA and design-review records — 5408ddd
+- (#1179) add build-time handbook discovery — 012d586
+- (#1170) add cross-harness quality regression — ba05168
+- (#1168) add writing standard with Strict and Flavored modes — 97e8479
+- (#1167) extend right-size tiers to planning, implementation, and artifacts — 11e7e14
+- (#1166) add universal evidence-grounding contract — 5327d74
+
+### Fixed (fix)
+
+- (#1257) block agent privilege escalation — 8be2866
+- (#1255) ground reviewer behavior claims in real usage — afb20eb
+- recognize security approval safeguards — 205a967
+- avoid false quality-regression failures — ff08420
+- recognize likely and unconfirmed findings — e34fb5a
+- recognize qualified uncertainty in regression checks — 6e52f45
+- classify harness startup failures as not run — 0881cf8
+- (#1248) make regression fixtures actionable — 8b441dc
+- (#1238) keep review agents read-only — 8a1ec98
+- (#1234) prevent doubled leading slash in path resolver — 951715f
+- (#1232) scope protected-branch backstop to target repo — 0c3e610
+- (#1227) accept v-prefixed changelog headings — fcfccc5
+- (#1224) require browser evidence for Head of Design — 98b378d
+- (#1223) keep release PR variables in one shell block — aa96a5a
+- (#1222) restore fixture heading — 10ba602
+- (#1221) require Rex to verify cited criteria — b5bf397
+- (#1220) scan staged private references — 16450aa
+- (#1219) block heredoc compound commands — 31317de
+- complete AgDR renumbering audit — 6605342
+- reserve AgDR identifiers across branches — ccfad7a
+- coordinate AgDR allocation across worktrees — 453a98c
+- guard AgDR identifier allocation — 57d9796
+- normalize pinned worktree roots — 98cc377
+- normalize linked worktree ops roots — 648a5c7
+- report skipped suites as failures — 9a65a41
+- fail when hook suites skip cases — 15e6414
+- surface skipped hook tests — 943b430
+- fail closed on unresolved PR base — db1c1a2
+- document wrapper scan limits — 9c54059
+- block compound shell substitutions — ba12f90
+- reject nested commit commands — 51e3701
+- cover the wrapper shapes and fix two review-attribution bugs — 2e8b787
+- reject newline compound commit commands — e3cc705
+- reject compound commit commands — 98bc8ef
+- parse first commit message argument — b9b52f3
+- scan gh pr review and gh pr merge for leaked private references — 2d72f33
+- (#1198) compose _resolve_real_path after lexical collapse in migration gate — 7359a5d
+- (#1192) preserve Released-From trailer on release-PR squash — 4bbacfd
+- (#1190) correct same-account review verdict guidance — a300c98
+- (#1180) refuse unresolvable migration write targets instead of falling back — 65a304b
+- (#1156) preserve workspace README in split setup — 62b65f7
+- (#1155) resolve merge repo before cd heuristic — a4878dd
+- (#1173) make the merge gate satisfiable through the sanctioned path — da0ce0a
+- (#1177) close command validation parse bypasses — 0bd7ee5
+- (#1176) fail closed on unreadable hook payloads — 47ca52a
+- (#1172) right-size handbook review triggers — 2efcf30
+- (#1157) detect review markers written to a gate-invisible path — 89209c9
+- (#1154) scope Wave 1 skills to tracked files — 6a0f5f1
+
+### Changed (refactor / chore / docs)
+
+- (#1247) clarify quality and adapter guides — fabef4a
+- (#1246) clarify hook comments — 7c14a3d
+- (#1245) clarify portfolio operations — bc1b0e8
+- (#1244) clarify release and harness guides — af69862
+- (#1243) clarify single-fork setup — 4eac600
+- (#1242) clarify onboarding language — 0e3a11c
+- (#1241) clarify workflow guides — ec197aa
+- (#1240) clarify framework prose — ace2247
+- (#1237) close multi-repo design residuals — b300ed6
+- (#1236) dismiss stale forge approvals — aa5b9a6
+- (#1235) describe jq config merge semantics accurately — fa46f8d
+- (#1231) share active-ticket marker resolver — 56aacc0
+- resolve adapter dependency advisories — f86c050
+- update AgDR inbound reference — 1b885f0
+- cover write detector false positives — ed3f45e
+- audit portfolio root worktree behavior — 81e7f43
+- quarantine documented environment skips — 471f575
+- Merge remote-tracking branch 'upstream/dev' into fix/GH-1206-leak-protection-gaps — 6fe94d2
+- (#1205) technical design for portfolio multi-repo aggregation — 6dc663a
+- (#1175) apply writing standard across artefacts — 1171f75
+- (#1148) point live site references to apexyard.ai — 173c07c
+
+### Closes
+
+- Closes #1136
+- Closes #1138
+- Closes #1146
+- Closes #1147
+- Closes #1148
+- Closes #1151
+- Closes #1152
+- Closes #1159
+- Closes #1161
+- Closes #1163
+- Closes #1164
+- Closes #1165
+- Closes #1171
+- Closes #1174
+- Closes #1181
+- Closes #1182
+- Closes #1187
+- Closes #1196
+- Closes #1197
+- Closes #1202
+- Closes #1207
+- Closes #1209
+- Closes #1218
+- Closes #1225
+- Closes #1230
+- Closes #1233
+- Closes #1255
+- Closes #1257
+
 # Changelog
 
 All notable changes to ApexYard are documented here.
+
+## [v5.4.0] — 2026-08-02
+
+Minor release — 3 features, 25 fixes, 15 improvements.
+
+### Added (feat)
+
+- (#1129) first-class multi-repo project (leak-scrub covers every repo slug) — c7f65d8
+- (#1120) migrate block-main-push onto the shared lib, add --no-verify block, relabel as blocking backstop — 8af2391
+- (#1117) add blocking pre-commit protected-branch gate + fail-closed lib hardening (AgDR-0114) — c9569f4
+
+### Fixed (fix)
+
+- (#1125) centralize trust-chain lib self-location behind one anchored helper — a345010
+- (#1122) dispatch the red-CI check on tracker_kind so glab-registered projects check glab, not gh — 515bf38
+- (#1114) make portfolio path comparison case-insensitive-filesystem aware — ddf82c9
+- (#1113) pin #1087 fail-closed behaviour and correct the installer doc — 098c776
+- (#1112) fail closed on unreadable gh api body-file and unparseable --input — 0b44bac
+- (#1107) stop /dfd discovery from walking into workspace and worktrees — 663ae55
+- (#1111) anchor the pre-push skip marker to a whole line — d57df89
+- (#1110) emit release-changelog Closes only from a recognised conventional-commit scope — 15c6e13
+- (#1109) backfill walkable migration-chain placeholders and add the release-time migration check — 0435c36
+- (#1100) anchor the cwd-derived branch of trust-chain self-location (#1062) — 6d7d3f9
+- (#1101) unlock /decide and /audit-deps, and assert over every locked skill — ac9053b
+- (#1098) block instead of falling back to local HEAD when the forge is unreachable — 1712f79
+- (#1096) lint tracked markdown in the pre-push gate, not the whole disk — 59c3cc6
+- (#1090) enforce protected branches from git's pre-push ref list — 6762610
+- (#1075) strip heredoc bodies before git-command pattern matching — 32a84a3
+- (#1080) make leak-hook target-repo resolution class-based, not positional — d4fa95e
+- (#1082) derive release-changelog's PR lookup repo from the actual remote — acb3a01
+- (#1073) resolve verify-commit-refs.sh's tracker repo from the commit's own directory — 83249c2
+- (#1074) resolve issue refs before making Closes actually auto-close — cd64c00
+- (#1072) stage-then-promote audit_run_persist so a jq failure leaves no file — 8c7e890
+- (#1067) close the leak-hook trim fail-open and correct its bypass advice — 4cfd7a9
+- (#1065) untrack project-config.json and ship a tracked example template — 8822d05
+- (#1061) anchor the git-derived self-location fallback to an apexyard fork — 6699cc3
+- (#1060) stop reporting sections missing from a body file that was not read — 1eef1e0
+- (#1059) treat absolute drive-letter paths as absolute in _portfolio_resolve — cd7f6e6
+
+### Changed (refactor / chore / docs)
+
+- (#1132) ship the v5.3.0→v5.4.0 migration (untrack project-config.json) — d06cc1d
+- (#1130) route remaining hook self-location through resolve_anchored_lib_dir() — ee8aa6c
+- (#1127) memoise session-scoped ops-root + config resolution across hooks — 4cfc58a
+- (#1124) record AgDR-0119 (framework self-audit destination); defer Option A — 6e5510c
+- (#1119) make the Lean tier reachable (accept+document, reduced-scope Rex) [AgDR-0116] — 8aae369
+- (#1118) advisory nudge for trust-chain CONTROL adversarial-test coverage (AgDR-0117) — 1475171
+- (#1116) record AgDR-0115 (accept residual, forge-native check) + fix installer header — cb22bbd
+- (#1115) publish the framework control-plane DFD and threat model — 0d40dc8
+- (#1035) bump the codeql-action group with 3 updates — 7d93615
+- (#1036) bump actions/checkout from 7.0.0 to 7.0.1 — 63dcc4e
+- (#1037) bump ossf/scorecard-action from 2.4.3 to 2.4.4 — 0fef132
+- (#1103) credit aniketshukla1 in the contributors list — 6d5ba88
+- (#1108) pin fail-closed behaviour of the architecture + design merge gates — e2cf6d0
+- (#1106) give isolated-builds worktrees a location, naming, and lifecycle convention — 6d2c6b1
+- (#1087) install git pre-push hooks by default — 0e68a49
+
+### Closes
+
+- Closes #1013
+- Closes #1024
+- Closes #1031
+- Closes #1033
+- Closes #1046
+- Closes #1050
+- Closes #1056
+- Closes #1057
+- Closes #1058
+- Closes #1064
+- Closes #1066
+- Closes #1068
+- Closes #1070
+- Closes #1076
+- Closes #1077
+- Closes #1086
+- Closes #1088
+- Closes #1089
+- Closes #1092
+- Closes #1093
+- Closes #1094
+- Closes #1095
+- Closes #1097
+- Closes #1099
+- Closes #1102
+- Closes #1104
+- Closes #1105
+- Closes #1121
+- Closes #1123
+- Closes #1126
+- Closes #1131
+
+## [v5.3.0] — 2026-07-29
+
+Minor release — 1 feature, 12 fixes, 4 improvements.
+
+### Added (feat)
+
+- (#1051) opt-in merge gate on a review actually posted at HEAD — b41dc12
+
+### Fixed (fix)
+
+- (#1026) the marker-write gate is a backstop — make it advisory — 9130cdb
+- (#1042) put the human gate on approval, not on review — 3b28b93
+- (#1038) PR-create hooks mis-parse a quoted --body-file path — 64e996c
+- (#1039) leak-protection hook fails closed on an unreadable body-file — f625d84
+- (#1029) normalize Windows drive-letter paths in portfolio path canonicalizer — 2554869
+- (#1025) make tracker/onboarding lib self-location zsh-safe, fail loudly — 4c24c2e
+- (#1019) strip trailing CR from config_get so Windows multi-line reads work — ad8daa4
+- (#1030) isolate test_sync_codex_adapter.sh from the ambient session-pin — c9297aa
+- (#1017) count-guard warning text + fail-open range parse (#1017) — b468e76
+- (#1000) narrow warn-review-marker-write.sh to actual write intent — c5ee25c
+- (#1012) release count-mismatch guard + Released-From trailer under squash releases — 3163b37
+- (#1008) set exec bit on reindex-on-session-start.sh — a60d612
+
+### Changed (refactor / chore / docs)
+
+- (#1045) right-size-ceremony cited a premium-only hook as its OSS watchdog — f34e3eb
+- (#1015) AgDR-0109 — marker-write gate is a backstop; activate AgDR-0104 deferred meta-gate — ee56e06
+- (#999) align .claude/hooks AgDR wording with materiality threshold (#999) — 5b60803
+- (#1007) fix stale hook count in CLAUDE.md (47 -> 49) — b8be74b
+
+### Closes
+
+- Closes #999, #1000, #1005, #1007, #1008, #1012, #1015, #1017, #1019, #1025, #1026, #1029, #1030, #1038, #1039, #1042, #1045, #1051
+
+## [v5.2.0] — 2026-07-24
+
+Minor release — 2 features, 13 fixes, 14 improvements.
+
+The headline is the framework's own over-process problem. A real user reported *"very slow, tons of overengineering, very bureaucratic … infinite loops of AgDRs then backend then devops and zero progress."* Three changes close that loop: **right-size-ceremony** (#993) adds a Lean floor so trivial changes stop drawing the full review chain; **role-trigger convergence** (#995) makes role banners fire once per session with a "finish the current unit" guard instead of re-firing a handover on every edit; and the **AgDR materiality threshold** (#997, AgDR-0108) records decisions that are architectural, hard to reverse, or cross-cutting rather than every implementation choice. The rest is trust-chain and merge-gate hardening, the role-spec wiring cluster, and portfolio/tracker fixes.
+
+### Added (feat)
+
+- (#993) right-size-ceremony rule — an overengineering guard for the SDLC gates — 4ee6938
+- (#963) configurable human merge-approver display title — c609c15
+
+### Fixed (fix)
+
+- (#995) role-trigger banners fire once/session + converge, not per-edit — fcaada9
+- (#992) fail closed on unresolved target PR in warn-review-marker-write indirect path — cfcba2f
+- (#973) normalise JSON escapes in merge-gate raw-payload fallback — cb59b94
+- (#974) reject empty-kind active-reviewer marker in warn-review-marker-write.sh — a871b22
+- (#970) gate review-marker writes on the resolved target, not a literal path — 36ed793
+- (#965) merge-gate hooks fail closed when jq/tool-input is unevaluable — df741c5
+- (#964) resync prefix-whitelist fallback + task skill to shipped defaults — 8ad3743
+- (#958) whitelist [Migration] and [Idea] ticket prefixes — 0bea756
+- (#950) warn when portfolio/config libs are sourced under zsh — 740e9b3
+- (#955) parse GitLab /-/work_items/N issue URLs in tracker_create — 564f316
+- (#951) portfolio_validate flags projects_dir/workspace_dir resolving inside the fork — 0773938
+- (#943) reconcile installed Codex adapters on /update (carry-forward of #944) — e02cdf0
+- (#953) canonicalize resolved portfolio paths so ticket-gate prefix match works — 5380c4b
+
+### Changed (refactor / chore / docs)
+
+- (#997) narrow AgDR rule from "any technical decision" to material ones — dc26b8c
+- (#981) security role specs — trust-chain trigger, RoE step, OWASP 2025 — b6e9aeb
+- (#984) resolve sign-off authority + escalation chains in shared docs (AgDR-0106) — d15ad1b
+- (#983) retire superseded lifecycle agents — 531d0d4
+- (#982) wire data role specs to migration gate + analytics machinery — b6e01ba
+- (#978) wire engineering role specs to framework machinery + 2026 baselines — 21c0775
+- (#980) wire design role specs to gates/journey + WCAG 2.2 — d32dfef
+- (#979) wire product role specs to skill chain + analyst web tools — d8640f4
+- (#971) audience-first README rewrite — 635e06b
+- (#966) AgDR-0104 — trust-chain controls vs backstops, honestly named — df7a397
+- (#949) bump actions/setup-node from 6.0.0 to 7.0.0 — 0950a33
+- (#948) bump actions/upload-artifact from 4.6.2 to 7.0.1 — 3bf8c27
+- (#947) bump DavidAnson/markdownlint-cli2-action from 24.0.0 to 24.1.0 — b1ab5f9
+- (#946) bump the codeql-action group with 3 updates — 7d10e40
+
+### Closes
+
+- Closes #943, #946, #947, #948, #949, #950, #951, #953, #955, #958, #963, #964, #965, #966, #970, #971, #973, #974, #978, #979, #980, #981, #982, #983, #984, #992, #993, #995, #997
+
+## [v5.1.0] — 2026-07-16
+
+Minor release — 16 features, 11 fixes, 9 improvements.
+
+### Added (feat)
+
+- (#915) on-demand glossary lookup rule + full /tutorial glossary — 08428dd
+- (#913) onboarding JIT glossary asides — guided-mode teach-in-context (#913) — 2bd7c1b
+- (#933) SessionStart search advisory probes MCP reachability — 77d99de
+- (#934) onboarding depth adaptivity — terse vs guided + override + transparency — fa4bf37
+- (#928) Phase-0 cognitive memory scaffold (.claude/memory/) — 0f04092
+- (#925) /inbox stale-ticket reconcile flag — surface open issues with a merged PR — cb78bed
+- (#920) standalone /tutorial re-entry point (tour-only) — 961257e
+- (#910) increment-1 walking-skeleton first-run onboarding flow — 50814c8
+- (#894) advisory intent → skill routing hook + skill-first rule — 1847f79
+- (#895) wire the session-start reindex hook into settings.json — 33b4915
+- (#904) SessionStart split-portfolio v2 primer banner — 5d0834a
+- (#871) conformance CI — credentialed multi-runtime gate matrix + live badge — 6d86b58
+- (#893) premium-hook safe-fallback harness — _lib-premium-hook.sh — 7809376
+- (#892) SessionStart validation for apexyard-search MCP config — 4352a5f
+- (#710) add tracker_list + cross-tracker query translation — 4a1487d
+- (#761) widen tracker_view body support to jira/linear/asana — 85bd0f1
+
+### Fixed (fix)
+
+- (#932) close <> read-write + >(…) process-sub residuals in bash write-detection — 7e08e47
+- (#886) judge all bash write targets, not just the first — 5c6b1aa
+- (#887) scope the remaining unscoped gh pr view calls in the review-posting path (#887) — 25f6678
+- (#908) gate scorecard.yml to the canonical repo — 4e60d5e
+- (#906) globToRegExp missing dotall flag — multi-line commits fail-open on gate adapters — 0dba073
+- (#898) scope pr_base_repo to an explicit repo (no ambient gh resolution) — 8f1d68a
+- (#897) exempt 'development' + config-driven trunk whitelist in validate-branch-name — 527015c
+- (#883) exempt out-of-repo writes from the ticket-first gate — b6f7f56
+- (#882) resolve /start-ticket's ops root correctly on split-portfolio v2 — fddc9ea
+- (#872) resolve the changelog range from a Released-From trailer — 9150d63
+- (#875) trim marker-set recipe from warn-review-marker-write.sh BLOCKED banner — 602fc25
+
+### Changed (refactor / chore / docs)
+
+- (#912) increment-2 technical design — onboarding education layer — fe738e0
+- (#924) add reconcile-before-build self-discipline rule — a3e57b9
+- (#921) conformance dispatch-streak guard + Codex model pin — 6b48e77
+- (#909) increment-1 technical design — guided first-run onboarding — 626dcad
+- (#902) PRD — guided onboarding + teach-in-context — e61a20e
+- (#901) managed-project release versioning convention — e402955
+- (#889) fold no-attribution advisory into commit-message-quality handbook — 0b13047
+- (#877) AgDR-0094 — record release provenance via Released-From trailer — 12c9fb9
+- (#874) trim verbose squash-merge note in README contributors section — 9b2b814
+
+### Closes
+
+- Closes #710, #761, #871, #872, #874, #875, #877, #882, #883, #886, #887, #889, #892, #893, #894, #895, #897, #898, #901, #902, #904, #906, #908, #909, #910, #912, #913, #915, #920, #921, #924, #925, #928, #932, #933, #934
 
 ## [v5.0.0] — 2026-07-10
 
@@ -1007,7 +2061,7 @@ Patch release — game polish.
 
 ### Fixed
 
-- (#619) game (`site/game.html`): outro footer no longer points players at LangGraph / unrelated tools — repointed to ApexYard's "Loop Engineering" read + yard.apexscript.com; fixed stale intro copy/chips missed when the 11th level landed ("Ten quick rounds" → "Eleven … loop engineering last", added the "Loops" chip); added a dedicated game OG share card (`site/og/game.png`, 1200×630) and pointed `og:image`/`twitter:image` at it instead of the generic site OG (cb701c7)
+- (#619) game (`site/game.html`): outro footer no longer points players at LangGraph / unrelated tools — repointed to ApexYard's "Loop Engineering" read + the ApexYard site; fixed stale intro copy/chips missed when the 11th level landed ("Ten quick rounds" → "Eleven … loop engineering last", added the "Loops" chip); added a dedicated game OG share card (`site/og/game.png`, 1200×630) and pointed `og:image`/`twitter:image` at it instead of the generic site OG (cb701c7)
 
 ### Closes
 
@@ -1584,7 +2638,7 @@ The project has been renamed from **ApexStack** to **ApexYard**. Same framework,
 
 ### Why
 
-Pre-launch trademark research surfaced conflicts with the original name in the software class. Rather than fight them, we picked a new name that clears UK IPO, USPTO, and EUIPO in the relevant classes. **ApexYard** also pairs cleanly with the existing `ApexScript` consultancy brand — ApexScript is the playbook, ApexYard is the yard where projects get built and governed.
+Pre-launch trademark research surfaced conflicts with the original name in the software class. Rather than fight them, we picked a new name that clears UK IPO, USPTO, and EUIPO in the relevant classes. **ApexYard** is the yard where projects get built and governed.
 
 ### Migration notes
 
@@ -1644,7 +2698,7 @@ Migrations are high-blast-radius work that sit awkwardly inside the standard bui
 
 ### Hook robustness
 
-- **`gh api .../merge` bypass closed** (#47) — all three merge-gate hooks now match both `gh pr merge` and the raw REST shape `gh api repos/.../pulls/N/merge`. Discovered after `me2resh/curios-dog#190` was merged via `gh api` while CI was still running. The shared PR-number extractor at `.claude/hooks/_lib-extract-pr.sh` recognises both forms.
+- **`gh api .../merge` bypass closed** (#47) — all three merge-gate hooks now match both `gh pr merge` and the raw REST shape `gh api repos/.../pulls/N/merge`. Discovered after a managed-project PR was merged via `gh api` while CI was still running. The shared PR-number extractor at `.claude/hooks/_lib-extract-pr.sh` recognises both forms.
 - **Absolute-path exemptions in `require-active-ticket.sh`** (#56) — `/docs/`, `/projects/<name>/docs/`, and `*.md` paths are now exempt regardless of whether they're passed as relative or absolute. Closes a class of false-positive blocks when an editor passed absolute paths.
 - **Rex marker format enforcement** (#62 → fix #66) — the code-reviewer agent definition now requires markers to be a bare 40-character SHA + newline. Earlier informal formats (`PR: 61\nSHA: ...`) silently broke the merge gate.
 - **Merge gates resolve PR HEAD via `gh pr view`** — earlier hooks compared marker SHAs against `git rev-parse HEAD` (the local working tree), which forced a `gh pr checkout` dance before every merge. The hooks now resolve the PR's real HEAD on GitHub and fall back to local HEAD only with a visible warning when the gh call fails.

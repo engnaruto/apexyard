@@ -37,6 +37,14 @@ INPUT=$(cat)
 
 HOOK_EVENT=$(printf '%s' "$INPUT" | jq -r '.hook_event_name // empty' 2>/dev/null)
 TOOL_NAME=$(printf '%s' "$INPUT" | jq -r '.tool_name // empty' 2>/dev/null)
+case "$TOOL_NAME" in
+  Bash|Edit|Write|MultiEdit|NotebookEdit|'') ;;
+  *)
+    # shellcheck source=/dev/null
+    . "$(dirname "$0")/_lib-fail-closed-json.sh" || exit 2
+    if hook_is_shell_call "$INPUT"; then TOOL_NAME=Bash; fi
+    ;;
+esac
 
 # ---------------------------------------------------------------------------
 # Resolve REPO_ROOT once — needed by lookup_role_class for the role-file
@@ -103,6 +111,52 @@ agent_slug_for() {
 }
 
 # ---------------------------------------------------------------------------
+# Session-scoped, once-per-role de-dupe (me2resh/apexyard#995).
+#
+# The path/label triggers fire on EVERY matching Edit/Write/Bash. Before
+# this guard a single multi-layer unit of work (backend code → an AgDR →
+# a CI file) re-emitted a role-activation banner on each edit, and the
+# agent, reading each banner as an instruction, kept switching persona /
+# opening ceremony mid-task instead of finishing the unit — the "infinite
+# role-handover loop, zero progress" a real user reported (#995).
+#
+# This makes each role's banner fire AT MOST ONCE per Claude Code session.
+# The marker is keyed on CLAUDE_CODE_SESSION_ID, so a new session starts
+# fresh with NO new SessionStart hook and NO settings.json change (keeps
+# this a Standard-tier advisory hook, not a trust-chain edit). It is
+# self-cleaning: each call sweeps markers older than seven days, so the
+# dir can't grow without bound.
+#
+# Fail-open by design: no session id, no REPO_ROOT, or an unwritable
+# session dir all degrade to the pre-#995 always-fire behaviour. A banner
+# is advisory — over-surfacing on a broken environment is strictly safer
+# than silently swallowing role activation.
+#
+# Returns 0 = already fired this session (SKIP the banner);
+#         1 = first time / fail-open (FIRE the banner).
+# ---------------------------------------------------------------------------
+role_banner_already_fired() {
+  local file="$1"
+  local sid="${CLAUDE_CODE_SESSION_ID:-}"
+  [ -z "$sid" ] && return 1          # no session id → always fire (fail-open)
+  [ -z "$REPO_ROOT" ] && return 1    # no repo root → always fire (fail-open)
+
+  local dir="$REPO_ROOT/.claude/session/role-fired"
+  mkdir -p "$dir" 2>/dev/null || return 1   # can't record → always fire
+
+  # Keep live sessions. Remove only markers older than seven days.
+  find "$dir" -type f -mmin +10080 -exec rm -f {} \; 2>/dev/null || true
+  sid=$(printf '%s' "$sid" | tr -c 'A-Za-z0-9._-' '_')
+
+  local slug marker
+  slug=$(printf '%s' "$file" | tr '/ ' '__')
+  marker="$dir/${sid}__${slug}"
+  [ -e "$marker" ] && return 0        # already fired this session → skip
+  : > "$marker" 2>/dev/null || return 1  # can't write → fail-open, fire
+  return 1                            # first time → fire
+}
+
+# ---------------------------------------------------------------------------
 # Helper: emit one class-aware banner line. Multiple triggers in a single
 # call can fire multiple banners.
 #
@@ -111,13 +165,12 @@ agent_slug_for() {
 #
 #   isolated-work-class → instructs the agent to SPAWN the sub-agent via
 #     the Agent tool with `subagent_type: <slug>`. Used for roles whose
-#     work benefits from isolated context + tool restriction (Head-of-X,
-#     Tech Lead, QA, SRE, Security Auditor, Pen Tester, Data Analyst,
-#     etc.).
+#     work benefits from isolated context + tool restriction (Tech Lead,
+#     QA, SRE, Security Auditor, Pen Tester).
 #
 #   in-flow-class → instructs the agent to ADOPT the persona in-thread.
 #     Used for roles that work tightly alongside the main thread
-#     (Backend / Frontend / Platform Engineer, Product Manager, UI / UX
+#     (Backend / Frontend / Platform Engineer, Product Manager, UI
 #     Designer, Data Engineer).
 #
 # Args:
@@ -127,15 +180,29 @@ agent_slug_for() {
 # ---------------------------------------------------------------------------
 emit_banner() {
   local role="$1" file="$2" reason="$3"
+
+  # Session-scoped de-dupe (#995): a role's banner surfaces at most once
+  # per session, so a multi-edit unit of work doesn't re-trigger a
+  # handover on every file. Advisory — the underlying tool call always
+  # proceeds regardless.
+  if role_banner_already_fired "$file"; then
+    return 0
+  fi
+
   local class agent_slug
   class=$(lookup_role_class "$file")
   agent_slug=$(agent_slug_for "$file")
 
+  # Both banners are ADVISORY and carry a convergence guard (#995): they
+  # name the role that OWNS this kind of work, but explicitly tell the
+  # agent NOT to switch persona / open new ceremony mid-task. Roles hand
+  # off at phase boundaries, not on every edit — the counter-force that
+  # keeps "make progress by default" the default.
   if [ "$class" = "isolated-work-class" ]; then
-    printf 'ROLE TRIGGER: %s activates per .claude/rules/role-triggers.md (%s). Isolated-work-class — SPAWN the sub-agent via the Agent tool with subagent_type: %s. Canonical role at %s, agent wrapper at .claude/agents/%s.md. Per AgDR-0050 § Axis 6.\n' \
+    printf 'ROLE TRIGGER: %s owns this kind of work per .claude/rules/role-triggers.md (%s) [advisory, once/session]. If you are STARTING a discrete, isolatable task, you MAY spawn it via the Agent tool with subagent_type: %s (canonical role at %s, wrapper at .claude/agents/%s.md). But if you are MID-TASK and making progress, do NOT switch persona or open new ceremony on this edit — finish the current unit first; roles hand off at phase boundaries, not per file. Per AgDR-0050 § Axis 6 + #995.\n' \
       "$role" "$reason" "$agent_slug" "$file" "$agent_slug" >&2
   else
-    printf 'ROLE TRIGGER: %s activates per .claude/rules/role-triggers.md (%s). In-flow-class — adopt the persona IN-THREAD. Read %s before continuing. Per AgDR-0050 § Axis 6.\n' \
+    printf 'ROLE TRIGGER: %s owns this kind of work per .claude/rules/role-triggers.md (%s) [advisory, once/session]. If helpful, read %s to adopt its lens in-thread. But if you are MID-TASK and making progress, do NOT switch persona or open new ceremony on this edit — finish the current unit first; roles hand off at phase boundaries, not per file. Per AgDR-0050 § Axis 6 + #995.\n' \
       "$role" "$reason" "$file" >&2
   fi
 }
@@ -170,32 +237,29 @@ detect_path_triggers() {
     esac
   fi
 
-  # Security Auditor — auth / crypto / secrets / .env*
-  # Patterns anchored to path boundaries to avoid matching e.g. "author.tsx" or "myauth".
-  case "$rel" in
-    auth|auth/*|*/auth|*/auth/*|\
-    crypto|crypto/*|*/crypto|*/crypto/*|\
-    secrets|secrets/*|*/secrets|*/secrets/*|\
-    .env|.env.*|*/.env|*/.env.*)
+  # Security Auditor: auth / crypto / secrets / .env*, and the TRUST CHAIN
+  # (me2resh/apexyard#777, #1302): production hooks, settings.json matcher
+  # wiring, git-native hooks and their delegated runners. The one list lives
+  # in _lib-security-paths.sh (me2resh/apexyard#2270). The approval-window
+  # merge gate reads the same list. Over-triggering is cheap (the auditor
+  # no-ops on a false positive). A missing library prints no banner. This
+  # hook is advisory.
+  local sec_class=""
+  if [ -r "$(dirname "$0")/_lib-security-paths.sh" ]; then
+    # shellcheck source=/dev/null
+    . "$(dirname "$0")/_lib-security-paths.sh"
+  fi
+  if command -v security_trigger_path >/dev/null 2>&1; then
+    sec_class=$(security_trigger_path "$rel") || sec_class=""
+  fi
+  case "$sec_class" in
+    sensitive)
       emit_banner \
         "Security Auditor" \
         "roles/security/security-auditor.md" \
         "edit touches security-sensitive path ($rel)"
       ;;
-  esac
-
-  # Security Auditor — the TRUST CHAIN (me2resh/apexyard#777).
-  # The framework's most security-critical code is its own enforcement layer:
-  # the hooks that decide whether an action (esp. a merge) is permitted, and the
-  # settings.json matcher wiring that decides whether a gate fires at all. These
-  # are NOT auth/crypto/secrets paths, so the trigger above misses them — yet a
-  # subtle bug here (a path-traversal write, a fail-open gate, an injection in
-  # the tracker/broker lib) is exactly what the adversarial security lens is for.
-  # Over-triggering is cheap (the auditor no-ops on a false positive); leaving
-  # trust-chain edits to the generalist review alone is the gap #777 closes.
-  case "$rel" in
-    .claude/hooks/*|*/.claude/hooks/*|\
-    .claude/settings.json|*/.claude/settings.json)
+    trust-chain)
       emit_banner \
         "Security Auditor" \
         "roles/security/security-auditor.md" \
@@ -304,6 +368,13 @@ detect_label_triggers() {
 # The known-roles table is hard-coded here (not config-driven) — the role
 # files themselves are upstream framework, and the table mirrors the
 # Activation Table in .claude/rules/role-triggers.md.
+#
+# Each row is `pattern|role file|display name`. The display name is
+# optional: without it the banner title-cases the pattern. AgDR-0301
+# merged eight roles into five receivers. The old titles stay in the
+# table as aliases, so "act as the Head of Product" still resolves. An
+# alias row points to the receiver role file and names the receiver.
+# Keep each alias after its receiver row: the de-dupe is per role file.
 # ---------------------------------------------------------------------------
 ROLES_TABLE='
 qa engineer|roles/engineering/qa-engineer.md
@@ -311,23 +382,23 @@ qa|roles/engineering/qa-engineer.md
 security auditor|roles/security/security-auditor.md
 penetration tester|roles/security/penetration-tester.md
 pen tester|roles/security/penetration-tester.md
-head of security|roles/security/head-of-security.md
 tech lead|roles/engineering/tech-lead.md
 solution architect|roles/architecture/solution-architect.md
-head of engineering|roles/engineering/head-of-engineering.md
 backend engineer|roles/engineering/backend-engineer.md
 frontend engineer|roles/engineering/frontend-engineer.md
 platform engineer|roles/engineering/platform-engineer.md
 sre|roles/engineering/sre.md
-head of product|roles/product/head-of-product.md
 product manager|roles/product/product-manager.md
-product analyst|roles/product/product-analyst.md
-head of design|roles/design/head-of-design.md
 ui designer|roles/design/ui-designer.md
-ux designer|roles/design/ux-designer.md
-head of data|roles/data/head-of-data.md
-data analyst|roles/data/data-analyst.md
 data engineer|roles/data/data-engineer.md
+head of security|roles/security/security-auditor.md|Security Auditor (holds the former Head of Security work)
+head of engineering|roles/engineering/tech-lead.md|Tech Lead (holds the former Head of Engineering work)
+head of product|roles/product/product-manager.md|Product Manager (holds the former Head of Product work)
+product analyst|roles/product/product-manager.md|Product Manager (holds the former Product Analyst work)
+head of design|roles/design/ui-designer.md|UI Designer (holds the former Head of Design work)
+ux designer|roles/design/ui-designer.md|UI Designer (holds the former UX Designer work)
+head of data|roles/data/data-engineer.md|Data Engineer (holds the former Head of Data work)
+data analyst|roles/data/data-engineer.md|Data Engineer (holds the former Data Analyst work)
 '
 
 detect_prompt_triggers() {
@@ -348,7 +419,7 @@ detect_prompt_triggers() {
   # mentions "QA Engineer" we'll fire on the longer phrase before the
   # bare "qa" form catches it.
   local fired=""
-  while IFS='|' read -r pattern file; do
+  while IFS='|' read -r pattern file alias_display; do
     [ -z "$pattern" ] && continue
 
     # Skip roles we've already fired for in this prompt (de-dupe).
@@ -370,8 +441,13 @@ detect_prompt_triggers() {
 
     if [ "$hit" = "1" ]; then
       # Capitalise the pattern for the display name (simple title-case).
+      # An alias row (AgDR-0301) carries the receiver's display name.
       local display
-      display=$(printf '%s' "$pattern" | awk '{for(i=1;i<=NF;i++)$i=toupper(substr($i,1,1)) substr($i,2);print}')
+      if [ -n "$alias_display" ]; then
+        display="$alias_display"
+      else
+        display=$(printf '%s' "$pattern" | awk '{for(i=1;i<=NF;i++)$i=toupper(substr($i,1,1)) substr($i,2);print}')
+      fi
       emit_banner \
         "$display" \
         "$file" \

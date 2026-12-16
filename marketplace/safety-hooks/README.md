@@ -57,7 +57,7 @@ Honest list of what stays in the full framework:
 
 - **The two-marker merge gate** (`block-unreviewed-merge.sh`) — requires the Rex code-reviewer agent + the per-PR CEO approval pattern. Both depend on framework session-state at `.claude/session/reviews/` that doesn't make sense as a standalone hook.
 - **The migration gate** (`require-migration-ticket.sh`) — requires a labelled tracker issue + AgDR pattern that depends on the framework's `/migration` skill and AgDR memory.
-- **The active-ticket gate** (`require-active-ticket.sh`) — requires the framework's `/start-ticket` flow and the per-session current-ticket marker.
+- **The active-ticket gate** (`require-active-ticket.sh`) — requires the framework's `/start-ticket` flow and the per-working-tree ticket marker in the git dir.
 - **Leak protection** (`block-private-refs-in-public-repos.sh`) — requires the portfolio registry (`apexyard.projects.yaml`) to know what counts as "private project name".
 - **Audit hooks family** — see the sibling `apexyard/audit-pack` plugin.
 
@@ -83,12 +83,11 @@ If your tracker has no CLI, use `kind: "custom"` with a `view_command` that call
 
 ## Graduation path: the full framework
 
-This sub-pack is one tooth of the ApexYard governance comb. The full framework includes everything above PLUS the two-marker merge gate, the migration gate, the active-ticket gate, leak protection, the Rex code-reviewer agent, AgDR memory, 19 role definitions, and a portfolio registry — and is delivered by **forking** the upstream repo into your own ops repo (it's not a plugin; the framework IS the ops repo).
+This sub-pack is one tooth of the ApexYard governance comb. The full framework includes everything above PLUS the two-marker merge gate, the migration gate, the active-ticket gate, leak protection, the Rex code-reviewer agent, AgDR memory, 12 role definitions, and a portfolio registry — and is delivered by **forking** the upstream repo into your own ops repo (it's not a plugin; the framework IS the ops repo).
 
 If your scope grows past "I want the safety hooks" into "I want governed SDLC across a portfolio of repos", graduate to the full framework:
 
 - **Upstream**: <https://github.com/me2resh/apexyard>
-- **Landing site**: <https://yard.apexscript.com>
 - **Setup guide**: `docs/multi-project.md` in the upstream repo (5 minutes from fork to first `/projects`)
 
 The funnel direction is one-way: the marketplace plugin points at the framework, the framework doesn't push back. Use this sub-pack as long as it fits your scope; graduate when it doesn't.

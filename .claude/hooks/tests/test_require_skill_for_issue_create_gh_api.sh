@@ -15,6 +15,11 @@
 
 set -u
 
+# Isolate from live Claude Code session pin/cache (me2resh/apexyard#1549).
+# shellcheck disable=SC1091
+. "$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)/_test-session-isolation.sh"
+
+
 SRC_ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
 HOOK_SRC="$SRC_ROOT/.claude/hooks/require-skill-for-issue-create.sh"
 LIB_OPS="$SRC_ROOT/.claude/hooks/_lib-ops-root.sh"
@@ -51,6 +56,7 @@ make_sandbox() {
   cp "$HOOK_SRC" "$sb/.claude/hooks/require-skill-for-issue-create.sh"
   [ "$HAVE_LIB_OPS" = "1" ] && cp "$LIB_OPS" "$sb/.claude/hooks/_lib-ops-root.sh"
   cp "$LIB_CFG" "$sb/.claude/hooks/_lib-read-config.sh"
+  cp "$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." && pwd)/_lib-fail-closed-json.sh" "$sb/.claude/hooks/_lib-fail-closed-json.sh"
   cp "$DEFAULTS" "$sb/.claude/project-config.defaults.json"
   chmod +x "$sb/.claude/hooks/require-skill-for-issue-create.sh"
   echo "$sb"

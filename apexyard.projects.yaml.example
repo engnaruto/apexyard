@@ -28,7 +28,23 @@ version: 1
 #   name        Short identifier. Lowercase, kebab-case. Must be unique.
 #               This is also the folder name under workspace/ and projects/.
 #   repo        GitHub repo in `owner/name` form. Source of truth for PRs
-#               and issues.
+#               and issues. Use this for a project backed by a SINGLE repo.
+#   repos       PLURAL alternative to `repo`, for a project split across
+#               several repos (backend + gateway + workers, say) that deploy
+#               together and are governed as one thing (me2resh/apexyard#1123).
+#               A block list of `owner/name` slugs:
+#                 repos:
+#                   - owner/backend
+#                   - owner/gateway
+#               Backwards compatible by construction: `repo: X` is exactly
+#               equivalent to `repos: [X]` with no explicit `primary:` — every
+#               registry consumer (leak protection, tracker resolution, board
+#               automation, cross-repo trace) treats the two forms identically.
+#               Use ONE of `repo` / `repos` per project, not both.
+#   primary     Only meaningful alongside `repos:`. Which of the project's
+#               repos tracker/board operations default to when the caller
+#               doesn't name one explicitly. Optional — defaults to the first
+#               entry in `repos:` if omitted.
 #   workspace   Local clone path, relative to the ops repo root.
 #               Use `workspace/<name>` by convention. Optional — if you
 #               haven't cloned it locally yet, leave this off and skills
@@ -42,6 +58,9 @@ version: 1
 #                 handover = mid-onboarding, /handover assessment in progress
 #
 # Optional fields:
+#   works_check Optional runtime QA configuration. required defaults to false.
+#               Use /works-check for trusted web PRs on the host.
+#               See the block example below and docs/multi-project.md.
 #   roles       Which ApexYard roles apply to this project. Drives which
 #               agents and review checklists kick in. See roles/ for the
 #               full list.
@@ -52,18 +71,37 @@ version: 1
 #               Override the global ticket prefix per project. Useful when
 #               one project uses GH Issues (`GH`) and another uses Linear
 #               (`ENG`).
+#   public      true | (omitted). Marks a registered project's repo as
+#               PUBLIC — for example, a public marketing site. The leak hooks
+#               (check-private-refs-staged.sh, check-private-refs-runtime.sh,
+#               block-private-refs-in-public-repos.sh) skip this entry's
+#               name, repo/repos, and workspace path when scanning for a
+#               private-portfolio reference (me2resh/apexyard#1455). Omit it,
+#               or set anything other than `true`, and the entry stays
+#               private — the hooks fail closed by default.
 #   tracker     Per-project override of the GLOBAL tracker config in
 #               .claude/project-config.json (#670 / AgDR-0072). Same keys as
 #               the global block — any you omit fall back to the global default,
-#               so a project with no `tracker:` behaves exactly as before:
-#                 kind         gh | linear | jira | asana | custom | none
+#               Azure context keys are registry-only. Set issue_kind and
+#               review_kind to select separate axes. A project without
+#               `tracker:` behaves exactly as before:
+#                 kind         gh | glab | az | linear | jira | asana | custom | none
 #                 id_pattern   regex for valid ticket-ID shape
 #                 view_command template with {id} / {owner_repo} placeholders
 #                 create_command  (Part B) template for issue creation
+#                 milestone    optional milestone title for new tickets
+#                              (#1830). Omit it and nothing is passed. gh and
+#                              glab add --milestone to the create call; a
+#                              custom create_command reads $TRACKER_MILESTONE.
+#                              An unknown title makes creation fail.
 #               This is what lets one portfolio mix trackers — e.g. a GitHub
 #               project alongside a GitLab one (see Example 4 below). The
 #               tracker is selected by the operation's target repo, so the
 #               right CLI is used per project, not per session.
+#   orbit       Optional per-project planning gate. Set
+#                 default_planning: true
+#               to require a merged ORBIT slice for Feature and Task issues.
+#               Omit it to use the global orbit.default_planning setting.
 #
 
 projects:
@@ -107,9 +145,13 @@ projects:
 
   # ---------------------------------------------------------------------------
   # Example 3: a marketing site managed but with a lighter touch
+  # `public: true` — this repo is public (a marketing site normally is), so
+  # the leak hooks let its name, repo slug, and workspace path through
+  # instead of treating it as a private portfolio identifier (#1455).
   # ---------------------------------------------------------------------------
   - name: marketing-site
     repo: your-org/marketing-site
+    public: true
     # workspace omitted — skills will use GitHub-only data and mark git fields
     # as "(not cloned)" until you clone it locally.
     docs: projects/marketing-site
@@ -144,6 +186,48 @@ projects:
       # create_command lands in Part B (tracker_create); until then, creation
       # on this project still uses the global path.
 
+  # ---------------------------------------------------------------------------
+  # Example 5: a product split across several repos — plural `repos:` (#1123)
+  # One product, four services, governed as ONE project. `primary` picks which
+  # repo tracker/board operations default to when the caller doesn't name one
+  # explicitly. Every registry consumer (leak protection, tracker resolution,
+  # board automation, cross-repo trace) reads the FULL repos list — not just
+  # `primary` — so none of the non-primary repos are invisible to the
+  # mechanisms that matter (leak-scrub in particular; me2resh/apexyard#1123).
+  # ---------------------------------------------------------------------------
+  - name: some-platform
+    repos:
+      - your-org/some-platform-backend
+      - your-org/some-platform-gateway
+      - your-org/some-platform-worker-a
+      - your-org/some-platform-worker-b
+    primary: your-org/some-platform-backend
+    workspace: workspace/some-platform
+    docs: projects/some-platform
+    status: active
+    tier: P1
+    roles:
+      - tech-lead
+      - backend-engineer
+      - platform-engineer
+    tags:
+      - customer-facing
+
+  # Azure Boards with GitHub code. These keys are registry-only.
+  # Use AB#123 in GitHub text. Closes #123 targets a GitHub issue.
+  - name: azure-boards-example
+    repo: your-org/boards-app
+    tracker:
+      issue_kind: az
+      review_kind: gh
+      azure_organization: example-org
+      azure_project: "Shop Platform"
+      azure_work_item_type: Issue
+      # azure_closed_states: "Done,Closed,Removed,Shipped"
+    # For Azure Repos, set review_kind: az and azure_repository: boards-app.
+    # Also change repo to a three-part alias: example-org/shop/boards-app.
+    # Azure review and merge operations require slice 3.
+
 # -----------------------------------------------------------------------------
 # Defaults
 # -----------------------------------------------------------------------------
@@ -167,3 +251,20 @@ defaults:
 #   (live clones have their own remotes — don't double-track them).
 # - Per-project docs in `projects/<name>/` ARE committed to the ops repo —
 #   they're the durable record of how each project is managed.
+
+# Optional per-project works_check block. Host web support starts in slice 3.
+# Add this block inside a project entry, beside repo or repos:
+# works_check:
+#   required: false                # true | yes | on requires WORKS at the head
+#   kind: web                      # web | desktop-webview | native
+#   seed: "npm run seed:qa"
+#   start: "npm run start:qa"
+#   ready: "http://127.0.0.1:3000/health"
+#   env: [QA_DATABASE_URL]          # names only, never values
+#   ready_timeout_seconds: 180
+#   run_timeout_seconds: 1800
+#   container:                     # slice 4
+#     dockerfile: ci/works.Dockerfile
+#     webdriver_port: 4444
+#     app_port: 3000
+# See docs/multi-project.md, Works verdict configuration.

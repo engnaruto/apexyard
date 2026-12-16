@@ -1,3 +1,5 @@
+<!-- When this template creates an artifact, use the controlled technical writing profile in .claude/rules/writing-standard.md. -->
+
 <!-- Source: ApexYard · templates/tickets/migration.md · github.com/me2resh/apexyard · MIT -->
 
 **[Migration] {{type}}: {{summary}}**
@@ -9,6 +11,10 @@
 **Estimated downtime**: {{downtime_level}} — {{downtime_reasoning}}
 **Data volume**: {{data_volume}}
 **Priority**: {{priority}}
+
+## Ship plan
+
+backward-compatible: {{ship_how}}
 
 ## Rollback Plan
 

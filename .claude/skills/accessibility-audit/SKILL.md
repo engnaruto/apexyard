@@ -1,14 +1,26 @@
 ---
 name: accessibility-audit
-description: WCAG 2.1 AA audit — perceivable, operable, understandable, robust criteria. Deep-dive for /launch-check accessibility.
+description: WCAG 2.2 AA audit. Checks perceivable, operable, understandable, robust criteria. Deep-dive for /launch-check accessibility.
 disable-model-invocation: false
 argument-hint: "[project-path]"
 effort: high
 ---
 
-# /accessibility-audit — WCAG 2.1 AA Compliance
+Writing: read docs/skills/shared/writing-rule.md before you write a durable artifact.
 
-Deep-dive accessibility analysis against the Web Content Accessibility Guidelines 2.1 Level AA. Produces a prioritized findings list with fix instructions. Invoke when `/launch-check`'s accessibility row shows WARN or FAIL, or proactively for any user-facing app.
+# /accessibility-audit: WCAG 2.2 AA Compliance
+
+Deep-dive accessibility analysis against the Web Content Accessibility Guidelines 2.2 Level AA. Produces a prioritized findings list with fix instructions. Invoke when `/launch-check`'s accessibility row shows WARN or FAIL, or proactively for any user-facing app.
+
+## Usage
+
+```
+/accessibility-audit                       # audit the project in the current directory
+/accessibility-audit workspace/my-app      # audit the project at this path
+```
+
+This audit runs on its own. It does not need a `/launch-check` run first.
+`/launch-check` names and offers this audit when its accessibility row shows WARN or FAIL.
 
 ## WCAG Principles (POUR)
 
@@ -48,7 +60,7 @@ Grep the codebase for common accessibility failures:
 ### Step 3: Output findings
 
 ```
-ACCESSIBILITY AUDIT — <project> @ <sha>
+ACCESSIBILITY AUDIT: <project> @ <sha>
 
 | # | WCAG | Criterion | Severity | Finding | Fix |
 |----|------|-----------|----------|---------|-----|
@@ -58,7 +70,7 @@ ACCESSIBILITY AUDIT — <project> @ <sha>
 | A4 | 2.4.1 | Skip nav | LOW | No skip-to-content link | Add <a href="#main" class="skip-link"> |
 
 Summary: <N> findings (<N> high, <N> medium, <N> low)
-WCAG 2.1 AA estimate: <PASS / PARTIAL / FAIL>
+WCAG 2.2 AA estimate: <PASS / PARTIAL / FAIL>
 ```
 
 ## Persist the run + render trend
@@ -69,14 +81,14 @@ After printing the findings table, persist via the shared audit-history lib so t
 
 `<project-name>` from `apexyard.projects.yaml` (or basename + `/handover` reminder if unregistered).
 
-Score: `score = max(0, 100 - 25*critical - 10*high - 3*medium - 1*low)`. Verdict by worst-severity: critical/high → `fail`, medium → `conditional`, low/none → `pass`. Legacy "WCAG 2.1 AA estimate" three-state: FAIL → `fail`, PARTIAL → `conditional`, PASS → `pass`.
+Score: `score = max(0, 100 - 25*critical - 10*high - 3*medium - 1*low)`. Verdict by worst-severity: critical/high → `fail`, medium → `conditional`, low/none → `pass`. Legacy "WCAG 2.2 AA estimate" three-state: FAIL → `fail`, PARTIAL → `conditional`, PASS → `pass`.
 
 ### Persist + render
 
 ```bash
 source "$(git rev-parse --show-toplevel)/.claude/hooks/_lib-audit-history.sh"
 
-# Lowercase severity in the payload — the lib expects critical/high/medium/low/info.
+# Lowercase severity in the payload. The lib expects critical/high/medium/low/info.
 payload=$(mktemp); cat > "$payload" <<'EOF'
 {
   "schema_version": 1,
@@ -90,7 +102,7 @@ EOF
 
 # Body: per templates/audits/accessibility-audit.md (POUR-grouped table)
 body=$(mktemp); cat > "$body" <<'EOF'
-... (filled-in body — POUR groupings + Recommended priority) ...
+... (filled-in body: POUR groupings + Recommended priority) ...
 EOF
 
 ts=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
@@ -117,4 +129,4 @@ touch projects/<name>/audits/accessibility-audit/.audit-history-tracked
 
 ---
 
-*Part of [ApexYard](https://github.com/me2resh/apexyard) — multi-project SDLC framework for Claude Code · MIT.*
+*Part of [ApexYard](https://github.com/me2resh/apexyard), multi-project SDLC framework for Claude Code · MIT.*

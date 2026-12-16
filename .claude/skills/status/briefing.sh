@@ -62,7 +62,7 @@ if [ -z "$ops_root" ]; then
       ops_root="$cur"
       break
     fi
-    cur=$(dirname "$cur")
+    parent=$(dirname "$cur"); [ "$parent" = "$cur" ] && break; cur="$parent"
   done
 fi
 
@@ -93,6 +93,11 @@ if [ -n "$ops_root" ] && [ -f "$ops_root/.claude/hooks/_lib-portfolio-paths.sh" 
   if command -v portfolio_workspace_dir >/dev/null 2>&1; then
     workspace_dir=$(portfolio_workspace_dir 2>/dev/null)
   fi
+  # Review queue lib - optional; absence is non-fatal.
+  if [ -f "$ops_root/.claude/hooks/_lib-review-queue.sh" ]; then
+    # shellcheck source=/dev/null
+    . "$ops_root/.claude/hooks/_lib-review-queue.sh" 2>/dev/null
+  fi
 fi
 [ -z "$workspace_dir" ] && [ -n "$ops_root" ] && workspace_dir="$ops_root/workspace"
 
@@ -116,12 +121,16 @@ if [ -n "$ops_root" ]; then
 fi
 
 # ---------------------------------------------------------------------------
-# 3. Active ticket — read marker.
+# 3. Active ticket: read the marker of the working tree you are in.
 #
-# Per apexyard#41: per-project marker first if workspace is a real name,
-# then fall back to the ops-level current-ticket. Each marker is a
-# key=value file written by /start-ticket; we only need `number` and
-# `title` here.
+# Each working tree keeps its own marker in its git dir (AgDR-0222). The
+# shared resolver finds and validates it. Each marker is a key=value file
+# written by /start-ticket; we only need `number`, `title` and `repo` here.
+#
+# During the move to that layout, a tree without a new marker shows what the
+# old briefing showed: the per-project marker for the workspace, then the
+# ops-level one, the first that has a number. That part does not need the
+# resolver, so it also works in a fork without the hooks.
 # ---------------------------------------------------------------------------
 read_marker_field() {
   # Reads `key=value` lines, tolerating trailing CR. Outputs the value
@@ -145,9 +154,22 @@ read_marker_field() {
 ticket=""
 ticket_repo=""
 ticket_number=""
+marker_paths=()
+
+if [ -n "$ops_root" ] && [ -f "$ops_root/.claude/hooks/_lib-active-ticket.sh" ]; then
+  # The portfolio paths resolve against the process working directory, so the
+  # lookup runs from the ops root. The subshell keeps this script in place.
+  # Only a marker in a validated tree's git dir is taken here.
+  m=$(cd "$ops_root" 2>/dev/null \
+    && . "$ops_root/.claude/hooks/_lib-active-ticket.sh" \
+    && active_ticket_init "$ops_root" \
+    && active_ticket_lookup "$cwd" \
+    && [ "$AT_SOURCE" = tree ] \
+    && printf '%s' "$REPLY") || m=""
+  [ -z "$m" ] || marker_paths+=("$m")
+fi
 
 if [ -n "$ops_root" ]; then
-  marker_paths=()
   case "$workspace" in
     "(ops)"|"(unknown)"|"")
       ;;
@@ -224,7 +246,7 @@ role_labels=(
   platform        platform-engineer
   sre
   data            data-engineer
-  ux              ux-designer
+  ux
   ui              ui-designer
   product         product-manager
   techlead        tech-lead
@@ -270,12 +292,38 @@ if [ -n "$ticket_number" ] && [ -n "$ticket_repo" ] && command -v "$gh_bin" >/de
 fi
 
 # ---------------------------------------------------------------------------
-# 6. Print.
+# 6. Review queue waiting line (me2resh/apexyard#1995).
+#
+# Appended to the Role set line so the briefing stays exactly 4 lines.
+# Runs only when the queue lib loaded successfully.
+# ---------------------------------------------------------------------------
+waiting_suffix=""
+if command -v review_queue_line >/dev/null 2>&1; then
+  _rq_line=$(APEXYARD_OPS_ROOT="$ops_root" review_queue_line "$ops_root" 2>/dev/null) || true
+  [ -n "$_rq_line" ] && waiting_suffix=" ; $_rq_line"
+fi
+
+# Keep the briefing at four lines. Show observation counts on the role line.
+if [ -n "$ops_root" ] && [ -r "$ops_root/.claude/hooks/_lib-gate-mode.sh" ]; then
+  # shellcheck source=/dev/null
+  . "$ops_root/.claude/hooks/_lib-gate-mode.sh"
+  _gate_line=$(gate_observe_summary "$ops_root")
+  [ -z "$_gate_line" ] || waiting_suffix+=" ; $_gate_line"
+fi
+
+# ---------------------------------------------------------------------------
+# 7. Print.
 #
 # Field width matches slide 6 (column alignment to 19 chars after the
 # label) so every briefing renders identically regardless of values.
 # ---------------------------------------------------------------------------
+if [ "${1:-}" = --json ]; then
+  jq -n --arg workspace "$workspace" --arg ticket "$ticket" --arg branch "$branch" \
+    --arg role_set "${role_set}${waiting_suffix}" \
+    '{workspace:$workspace,ticket:$ticket,branch:$branch,role_set:$role_set}'
+  exit $?
+fi
 printf '%-18s %s\n' "Active workspace:" "$workspace"
 printf '%-18s %s\n' "Active ticket:"    "$ticket"
 printf '%-18s %s\n' "Branch:"           "$branch"
-printf '%-18s %s\n' "Role set:"         "$role_set"
+printf '%-18s %s\n' "Role set:"         "${role_set}${waiting_suffix}"

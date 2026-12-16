@@ -1,4 +1,10 @@
 <!-- Source: ApexYard · templates/prd.md · github.com/me2resh/apexyard · MIT -->
+<!--
+Required: Summary; Overview (Problem Statement, Target User, Goals, Non-Goals, Success Metrics); User Stories; Requirements (Functional Requirements); Approvals.
+Conditional: Edge Cases (under User Stories); Non-Functional Requirements (under Requirements); Design; Technical Notes; Launch Plan; Open Questions; Timeline.
+Delete a conditional section that has no content. Do not write "N/A". Replace every [placeholder] or write TBD. Delete this comment before the PRD leaves Draft.
+Rule: .claude/rules/writing-standard.md. Use the controlled technical writing profile. Use short complete sentences and active voice.
+-->
 
 # PRD: [Feature/Product Name]
 
@@ -6,6 +12,12 @@
 **Author**: [Product Manager]
 **Created**: YYYY-MM-DD
 **Last Updated**: YYYY-MM-DD
+
+---
+
+## Summary
+
+[Two to five sentences a reader can act on without reading further. Outcome: what this delivers. Reason: why it matters. Decision: what was chosen, if a choice was made. Next action: what the reader must do now.]
 
 ---
 
@@ -51,6 +63,15 @@
 - [ ] [Criterion 2]
 - [ ] [Criterion 3]
 
+**Scenarios** (at least one for each criterion, format in `docs/skills/shared/scenarios.md`):
+
+```gherkin
+Scenario: [Scenario for criterion 1]
+  Given [starting state]
+  When [action]
+  Then [expected result]
+```
+
 ---
 
 ### US-2: [Title]
@@ -61,6 +82,15 @@
 
 - [ ] [Criterion 1]
 - [ ] [Criterion 2]
+
+**Scenarios** (at least one for each criterion, format in `docs/skills/shared/scenarios.md`):
+
+```gherkin
+Scenario: [Scenario for criterion 1]
+  Given [starting state]
+  When [action]
+  Then [expected result]
+```
 
 ---
 
@@ -77,13 +107,15 @@
 
 ### Functional Requirements
 
-| ID | Requirement | Priority | Notes |
-|----|-------------|----------|-------|
-| FR-1 | [Requirement description] | Must | |
-| FR-2 | [Requirement description] | Should | |
-| FR-3 | [Requirement description] | Could | |
+| ID | Requirement | Serves | Priority | Notes |
+|----|-------------|--------|----------|-------|
+| FR-1 | [Requirement description] | US-1 | Must | |
+| FR-2 | [Requirement description] | US-1 | Should | |
+| FR-3 | [Requirement description] | US-2 | Could | |
 
 **Priority Key**: Must (required for launch) | Should (important) | Could (nice to have)
+
+**Serves**: List the user stories (`US-n`) that each requirement delivers. Every user story needs at least one requirement. `bin/check-traceability.sh` checks both rules.
 
 ### Non-Functional Requirements
 
@@ -92,6 +124,15 @@
 | Performance | [e.g., Page load time] | [e.g., < 2 seconds] |
 | Security | [e.g., Authentication] | [e.g., OAuth 2.0] |
 | Accessibility | [e.g., WCAG compliance] | [e.g., Level AA] |
+
+### Traceability
+
+Use this table only when the project plans its work with ORBIT. Map each user story to the ORBIT acceptance criteria (`acN-M`) that deliver it. `bin/check-traceability.sh --orbit` checks that each listed criterion is in an ORBIT slice.
+
+| Story | ORBIT criteria |
+|-------|----------------|
+| US-1 | ac1-1, ac1-2 |
+| US-2 | ac2-1 |
 
 ---
 
@@ -169,6 +210,6 @@
 | Role | Name | Date | Status |
 |------|------|------|--------|
 | Product Manager | | | Author |
-| Head of Product | | | Pending |
+| Human approver (product) | | | Pending |
 | Tech Lead | | | Pending |
-| Head of Design | | | Pending |
+| UI Designer | | | Pending |

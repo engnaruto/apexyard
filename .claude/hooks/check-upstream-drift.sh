@@ -36,6 +36,26 @@ fi
 
 cd "$REPO_ROOT" || exit 0
 
+# Warn (never mutate) when an installed Codex adapter looks stale. SessionStart
+# is a boot-time hook that runs on every session, so it must never write to
+# the tree itself — reconciliation is a deliberate, explicit action owned by
+# `/update` (via `bin/sync-codex-adapter.sh --reconcile-installed`) or a manual
+# operator run. This hook only runs the generator's read-only
+# `--check-installed` mode (no writes, ever) and prints a one-line advisory
+# nudge on drift. The generator owns installation detection and is a silent
+# no-op for uninstalled adapters. Startup stays advisory: warn on drift or
+# failure, but never block the session or modify installed adapter files.
+# Only the comparison cache under the gitignored .claude/session is written.
+CODEX_RECONCILER="$REPO_ROOT/bin/sync-codex-adapter.sh"
+HOOK_DIR="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source=/dev/null
+. "$HOOK_DIR/_lib-gh-timeout.sh"
+if [ -f "$CODEX_RECONCILER" ]; then
+  # shellcheck source=/dev/null
+  . "$HOOK_DIR/_lib-adapter-check-cache.sh"
+  adapter_check_cached
+fi
+
 # Bail if no upstream remote — either this IS the upstream repo, or the fork
 # owner hasn't run `git remote add upstream …` yet. Either case: silent.
 if ! git remote | grep -qx upstream; then
@@ -61,18 +81,16 @@ if [ -f "$CACHE_FILE" ]; then
 fi
 
 if [ "$SHOULD_FETCH" = "1" ]; then
-  # Quiet fetch with a short timeout. On failure (no network, no auth), exit
-  # silently — we don't want a startup banner yelling about offline state.
-  # `--tags --prune-tags` pulls tag refs and removes local copies of any tag
-  # upstream has retracted (rare, but keeps the local tag view honest).
-  _TO=""
-  if command -v timeout >/dev/null 2>&1; then _TO="timeout -k 2 5"
-  elif command -v gtimeout >/dev/null 2>&1; then _TO="gtimeout -k 2 5"; fi
-  if ! GIT_TERMINAL_PROMPT=0 $_TO git fetch upstream --tags --prune-tags --quiet 2>/dev/null; then
+  # A timed-out fetch leaves local release data usable. Retry next session.
+  # Other fetch failures remain silent. Only success updates the fetch stamp.
+  FETCH_RC=0
+  GIT_TERMINAL_PROMPT=0 _apexyard_gh_watchdog 3 git fetch upstream --tags --prune-tags --quiet 2>/dev/null || FETCH_RC=$?
+  if [ "$FETCH_RC" -eq 0 ]; then
+    mkdir -p "$CACHE_DIR"
+    echo "$NOW" > "$CACHE_FILE"
+  elif [ "$FETCH_RC" -ne 124 ]; then
     exit 0
   fi
-  mkdir -p "$CACHE_DIR"
-  echo "$NOW" > "$CACHE_FILE"
 fi
 
 # ---------------------------------------------------------------------------
